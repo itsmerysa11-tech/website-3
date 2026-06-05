@@ -1,0 +1,4260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="HealthQuest: Level Up Your Life - A gamified health and wellness tracker that turns healthy habits into an epic RPG adventure.">
+<title>HealthQuest: Level Up Your Life 🏆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   DESIGN SYSTEM & TOKENS
+   ============================================================ */
+:root {
+  --primary: #7c3aed;
+  --primary-light: #a78bfa;
+  --primary-dark: #5b21b6;
+  --secondary: #06b6d4;
+  --accent: #f59e0b;
+  --accent2: #10b981;
+  --danger: #ef4444;
+  --warning: #f97316;
+  --success: #22c55e;
+
+  --bg: #0a0a1a;
+  --bg2: #0f0f2e;
+  --bg3: #1a1a3e;
+  --surface: rgba(255,255,255,0.05);
+  --surface2: rgba(255,255,255,0.08);
+  --surface3: rgba(255,255,255,0.12);
+  --border: rgba(255,255,255,0.1);
+  --border2: rgba(255,255,255,0.18);
+
+  --text: #f1f5f9;
+  --text2: #94a3b8;
+  --text3: #64748b;
+
+  --glass: rgba(255,255,255,0.06);
+  --glass-border: rgba(255,255,255,0.12);
+  --glass-shadow: 0 8px 32px rgba(0,0,0,0.4);
+
+  --grad1: linear-gradient(135deg, #7c3aed, #06b6d4);
+  --grad2: linear-gradient(135deg, #f59e0b, #ef4444);
+  --grad3: linear-gradient(135deg, #10b981, #06b6d4);
+  --grad4: linear-gradient(135deg, #8b5cf6, #ec4899);
+  --grad5: linear-gradient(135deg, #f59e0b, #10b981);
+
+  --radius: 16px;
+  --radius-sm: 8px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-fast: all 0.15s ease;
+  --transition-slow: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+
+  --shadow: 0 4px 24px rgba(0,0,0,0.3);
+  --shadow-lg: 0 8px 48px rgba(0,0,0,0.5);
+  --shadow-glow: 0 0 30px rgba(124,58,237,0.3);
+  --shadow-glow2: 0 0 30px rgba(6,182,212,0.3);
+}
+
+[data-theme="light"] {
+  --bg: #f0f4ff;
+  --bg2: #e8ecff;
+  --bg3: #dde3ff;
+  --surface: rgba(0,0,0,0.04);
+  --surface2: rgba(0,0,0,0.07);
+  --surface3: rgba(0,0,0,0.1);
+  --border: rgba(0,0,0,0.1);
+  --border2: rgba(0,0,0,0.18);
+  --text: #0f172a;
+  --text2: #334155;
+  --text3: #64748b;
+  --glass: rgba(255,255,255,0.7);
+  --glass-border: rgba(255,255,255,0.9);
+  --glass-shadow: 0 8px 32px rgba(0,0,0,0.1);
+}
+
+/* ============================================================
+   RESET & BASE
+   ============================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Outfit', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background 0.5s ease, color 0.3s ease;
+}
+
+/* ============================================================
+   PARTICLE BACKGROUND
+   ============================================================ */
+#particle-canvas {
+  position: fixed; top: 0; left: 0;
+  width: 100%; height: 100%;
+  pointer-events: none; z-index: 0;
+  opacity: 0.4;
+}
+
+/* ============================================================
+   SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg2); }
+::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 3px; }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.app-wrapper {
+  display: flex;
+  min-height: 100vh;
+  position: relative;
+  z-index: 1;
+}
+
+/* ============================================================
+   SIDEBAR
+   ============================================================ */
+.sidebar {
+  width: 280px;
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-right: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  padding: 24px 16px;
+  position: fixed;
+  height: 100vh;
+  overflow-y: auto;
+  z-index: 100;
+  transition: transform 0.3s ease;
+}
+
+.sidebar-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 8px 24px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.logo-icon {
+  width: 48px; height: 48px;
+  background: var(--grad1);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  box-shadow: var(--shadow-glow);
+  animation: logoPulse 3s ease-in-out infinite;
+}
+@keyframes logoPulse {
+  0%, 100% { box-shadow: 0 0 15px rgba(124,58,237,0.4); }
+  50% { box-shadow: 0 0 35px rgba(124,58,237,0.8); }
+}
+.logo-text { font-family: 'Orbitron', monospace; }
+.logo-text h1 { font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: 0.5px; }
+.logo-text p { font-size: 10px; color: var(--primary-light); letter-spacing: 1px; text-transform: uppercase; }
+
+/* Player Card in Sidebar */
+.player-card {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  position: relative;
+  overflow: hidden;
+}
+.player-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--grad1);
+}
+.player-avatar {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: var(--grad4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  margin: 0 auto 10px;
+  border: 3px solid var(--primary);
+  box-shadow: 0 0 15px rgba(124,58,237,0.4);
+  cursor: pointer;
+  transition: var(--transition);
+}
+.player-avatar:hover { transform: scale(1.1); }
+.player-name { text-align: center; font-size: 15px; font-weight: 700; color: var(--text); }
+.player-rank {
+  text-align: center; font-size: 11px; color: var(--primary-light);
+  text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px;
+}
+.player-xp-bar {
+  background: var(--surface);
+  border-radius: 20px;
+  height: 8px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.player-xp-fill {
+  height: 100%;
+  background: var(--grad1);
+  border-radius: 20px;
+  transition: width 0.6s ease;
+  box-shadow: 0 0 8px rgba(124,58,237,0.5);
+}
+.xp-info {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text3);
+}
+.coin-display {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  justify-content: center;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Nav Items */
+.nav-section-title {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text3);
+  padding: 8px 8px 4px;
+  font-weight: 600;
+}
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 14px;
+  color: var(--text2);
+  margin-bottom: 2px;
+  position: relative;
+  border: 1px solid transparent;
+}
+.nav-item:hover {
+  background: var(--surface2);
+  color: var(--text);
+  border-color: var(--border);
+  transform: translateX(4px);
+}
+.nav-item.active {
+  background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(6,182,212,0.1));
+  color: var(--primary-light);
+  border-color: rgba(124,58,237,0.3);
+}
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 50%;
+  transform: translateY(-50%);
+  width: 3px; height: 60%;
+  background: var(--grad1);
+  border-radius: 0 3px 3px 0;
+}
+.nav-icon { font-size: 18px; min-width: 24px; text-align: center; }
+.nav-badge {
+  margin-left: auto;
+  background: var(--danger);
+  color: white;
+  border-radius: 10px;
+  padding: 2px 7px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text2);
+  border: 1px solid var(--border);
+}
+.toggle-switch {
+  width: 40px; height: 22px;
+  background: var(--surface3);
+  border-radius: 11px;
+  position: relative;
+  transition: background 0.3s ease;
+}
+.toggle-switch.on { background: var(--primary); }
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 16px; height: 16px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.3s ease;
+}
+.toggle-switch.on::after { transform: translateX(18px); }
+
+/* ============================================================
+   MAIN CONTENT
+   ============================================================ */
+.main-content {
+  margin-left: 280px;
+  flex: 1;
+  padding: 24px;
+  max-width: 100%;
+}
+
+/* ============================================================
+   PAGES
+   ============================================================ */
+.page { display: none; }
+.page.active { display: block; animation: pageIn 0.4s ease; }
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ============================================================
+   PAGE HEADER
+   ============================================================ */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.page-title {
+  font-size: 28px;
+  font-weight: 800;
+  background: var(--grad1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.page-subtitle { font-size: 14px; color: var(--text2); margin-top: 2px; }
+
+/* ============================================================
+   GLASS CARD
+   ============================================================ */
+.glass-card {
+  background: var(--glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-shadow);
+  padding: 24px;
+  transition: var(--transition);
+}
+.glass-card:hover {
+  border-color: var(--border2);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg);
+}
+
+/* ============================================================
+   GRID LAYOUTS
+   ============================================================ */
+.grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.grid-auto { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+
+/* ============================================================
+   STAT CARDS
+   ============================================================ */
+.stat-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 20px;
+  backdrop-filter: blur(16px);
+  transition: var(--transition);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::after {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  opacity: 0.1;
+  transform: translate(20px, -20px);
+}
+.stat-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.stat-icon {
+  font-size: 28px;
+  margin-bottom: 10px;
+  display: block;
+}
+.stat-value {
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  font-family: 'Orbitron', monospace;
+}
+.stat-label { font-size: 12px; color: var(--text2); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+.stat-progress {
+  margin-top: 12px;
+  height: 6px;
+  background: var(--surface);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.stat-progress-fill {
+  height: 100%;
+  border-radius: 3px;
+  transition: width 0.8s ease;
+}
+
+/* ============================================================
+   PROGRESS RINGS
+   ============================================================ */
+.ring-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+}
+.progress-ring {
+  transform: rotate(-90deg);
+  filter: drop-shadow(0 0 8px currentColor);
+}
+.ring-track { fill: none; stroke: var(--surface3); }
+.ring-fill {
+  fill: none;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s ease;
+}
+.ring-label { font-size: 13px; color: var(--text2); text-align: center; }
+.ring-value { font-size: 20px; font-weight: 800; font-family: 'Orbitron', monospace; text-align: center; }
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius-sm);
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(255,255,255,0);
+  transition: background 0.2s ease;
+}
+.btn:hover::before { background: rgba(255,255,255,0.1); }
+.btn:active { transform: scale(0.97); }
+
+.btn-primary {
+  background: var(--grad1);
+  color: white;
+  box-shadow: 0 4px 20px rgba(124,58,237,0.4);
+}
+.btn-primary:hover { box-shadow: 0 8px 30px rgba(124,58,237,0.6); transform: translateY(-2px); }
+
+.btn-secondary {
+  background: var(--surface2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+.btn-success {
+  background: linear-gradient(135deg, #10b981, #22c55e);
+  color: white;
+  box-shadow: 0 4px 20px rgba(16,185,129,0.4);
+}
+.btn-danger {
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  color: white;
+}
+.btn-sm { padding: 6px 14px; font-size: 12px; }
+.btn-lg { padding: 14px 28px; font-size: 16px; }
+.btn-icon { padding: 10px; min-width: 40px; justify-content: center; }
+.btn-full { width: 100%; justify-content: center; }
+
+/* ============================================================
+   INPUT STYLES
+   ============================================================ */
+.form-group { margin-bottom: 16px; }
+.form-label {
+  display: block;
+  font-size: 13px;
+  color: var(--text2);
+  margin-bottom: 6px;
+  font-weight: 500;
+  letter-spacing: 0.3px;
+}
+.form-input, .form-select {
+  width: 100%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  padding: 12px 14px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 14px;
+  transition: var(--transition);
+  outline: none;
+  appearance: none;
+}
+.form-input:focus, .form-select:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(124,58,237,0.2);
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* Range Input */
+input[type="range"] {
+  -webkit-appearance: none;
+  width: 100%;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--surface3);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--primary);
+  cursor: pointer;
+  box-shadow: 0 0 8px rgba(124,58,237,0.5);
+  transition: box-shadow 0.2s;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 16px rgba(124,58,237,0.8);
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; animation: fadeIn 0.3s ease; }
+.modal {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius-xl);
+  width: 100%;
+  max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  box-shadow: var(--shadow-lg);
+  animation: modalIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.9) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.modal-header {
+  padding: 24px 24px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+}
+.modal-title { font-size: 20px; font-weight: 700; }
+.modal-close {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 18px;
+  color: var(--text2);
+  transition: var(--transition);
+}
+.modal-close:hover { background: var(--danger); color: white; transform: rotate(90deg); }
+.modal-body { padding: 0 24px 24px; }
+
+/* ============================================================
+   TABS
+   ============================================================ */
+.tabs {
+  display: flex;
+  gap: 4px;
+  background: var(--surface);
+  border-radius: var(--radius-sm);
+  padding: 4px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+}
+.tab-btn {
+  flex: 1;
+  min-width: max-content;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text2);
+  cursor: pointer;
+  transition: var(--transition);
+  border: none;
+  background: transparent;
+  font-family: 'Outfit', sans-serif;
+  white-space: nowrap;
+}
+.tab-btn.active {
+  background: var(--primary);
+  color: white;
+  box-shadow: 0 2px 12px rgba(124,58,237,0.4);
+}
+.tab-panel { display: none; }
+.tab-panel.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+/* ============================================================
+   BADGES
+   ============================================================ */
+.badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 16px; }
+.badge-item {
+  text-align: center;
+  padding: 20px 12px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  transition: var(--transition);
+  position: relative;
+  cursor: pointer;
+}
+.badge-item.earned {
+  background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(6,182,212,0.1));
+  border-color: rgba(124,58,237,0.3);
+}
+.badge-item.earned:hover { transform: translateY(-4px) scale(1.05); box-shadow: 0 8px 24px rgba(124,58,237,0.3); }
+.badge-item.locked { opacity: 0.4; filter: grayscale(1); }
+.badge-emoji { font-size: 36px; display: block; margin-bottom: 8px; }
+.badge-item.earned .badge-emoji { animation: floatBadge 3s ease-in-out infinite; }
+@keyframes floatBadge {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+.badge-name { font-size: 11px; font-weight: 600; color: var(--text2); }
+.badge-earned-tag {
+  position: absolute;
+  top: 6px; right: 6px;
+  background: var(--success);
+  color: white;
+  border-radius: 4px;
+  padding: 2px 5px;
+  font-size: 8px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   QUEST CARDS
+   ============================================================ */
+.quest-card {
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 18px;
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+.quest-card.completed { opacity: 0.6; }
+.quest-card.completed::after {
+  content: '✓ COMPLETED';
+  position: absolute;
+  top: 10px; right: 10px;
+  background: var(--success);
+  color: white;
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 700;
+}
+.quest-icon {
+  width: 48px; height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+.quest-info { flex: 1; }
+.quest-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.quest-desc { font-size: 12px; color: var(--text2); margin-bottom: 8px; }
+.quest-progress-bar {
+  height: 6px;
+  background: var(--surface);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.quest-progress-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+.quest-meta {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.quest-xp {
+  font-size: 11px;
+  background: rgba(124,58,237,0.2);
+  color: var(--primary-light);
+  border-radius: 20px;
+  padding: 2px 8px;
+  font-weight: 600;
+}
+.quest-coin {
+  font-size: 11px;
+  background: rgba(245,158,11,0.2);
+  color: var(--accent);
+  border-radius: 20px;
+  padding: 2px 8px;
+  font-weight: 600;
+}
+
+/* ============================================================
+   LEADERBOARD
+   ============================================================ */
+.leaderboard-item {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  margin-bottom: 8px;
+  transition: var(--transition);
+}
+.leaderboard-item:hover { background: var(--surface2); transform: translateX(4px); }
+.leaderboard-item.you {
+  background: linear-gradient(135deg, rgba(124,58,237,0.2), rgba(6,182,212,0.1));
+  border-color: rgba(124,58,237,0.4);
+}
+.lb-rank {
+  font-family: 'Orbitron', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  min-width: 40px;
+  text-align: center;
+}
+.lb-rank.gold { color: #fbbf24; }
+.lb-rank.silver { color: #94a3b8; }
+.lb-rank.bronze { color: #cd7c3a; }
+.lb-avatar {
+  width: 42px; height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  border: 2px solid var(--border2);
+}
+.lb-info { flex: 1; }
+.lb-name { font-size: 14px; font-weight: 700; }
+.lb-level { font-size: 11px; color: var(--text3); }
+.lb-score {
+  font-family: 'Orbitron', monospace;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* ============================================================
+   ADVENTURE MAP
+   ============================================================ */
+.map-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+.map-zone {
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  text-align: center;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.map-zone::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.map-zone:hover::before { opacity: 1; }
+.map-zone:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.map-zone.unlocked { border-color: var(--border2); }
+.map-zone.locked { opacity: 0.5; filter: grayscale(0.5); cursor: not-allowed; }
+.map-zone-icon { font-size: 52px; margin-bottom: 12px; display: block; }
+.map-zone.unlocked .map-zone-icon { animation: floatBadge 4s ease-in-out infinite; }
+.map-zone-name { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.map-zone-desc { font-size: 12px; color: var(--text2); }
+.map-zone-badge {
+  margin-top: 10px;
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ============================================================
+   BOSS BATTLE
+   ============================================================ */
+.boss-card {
+  background: linear-gradient(135deg, rgba(239,68,68,0.1), rgba(124,58,237,0.1));
+  border: 1px solid rgba(239,68,68,0.3);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.boss-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, rgba(239,68,68,0.15), transparent 70%);
+}
+.boss-emoji {
+  font-size: 72px;
+  display: block;
+  margin-bottom: 12px;
+  animation: bossFloat 2s ease-in-out infinite;
+}
+@keyframes bossFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-10px) scale(1.05); }
+}
+.boss-name { font-size: 24px; font-weight: 800; color: #ef4444; margin-bottom: 8px; }
+.boss-hp-bar {
+  height: 16px;
+  background: var(--surface);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 12px 0;
+  position: relative;
+}
+.boss-hp-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #ef4444, #f97316);
+  border-radius: 8px;
+  transition: width 0.5s ease;
+  box-shadow: 0 0 10px rgba(239,68,68,0.5);
+}
+.boss-hp-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 10px;
+  font-weight: 700;
+  color: white;
+}
+
+/* ============================================================
+   CHARTS
+   ============================================================ */
+.chart-wrapper {
+  position: relative;
+  width: 100%;
+  height: 200px;
+}
+.chart-canvas { width: 100%; height: 100%; }
+
+/* ============================================================
+   NOTIFICATION TOAST
+   ============================================================ */
+.toast-container {
+  position: fixed;
+  top: 20px; right: 20px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.toast {
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  min-width: 280px;
+  max-width: 350px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow: var(--shadow-lg);
+  animation: toastIn 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  position: relative;
+  overflow: hidden;
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(100%); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.toast-icon { font-size: 24px; flex-shrink: 0; }
+.toast-text { flex: 1; }
+.toast-title { font-size: 14px; font-weight: 700; }
+.toast-msg { font-size: 12px; color: var(--text2); }
+.toast-progress {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 3px;
+  background: var(--primary);
+  animation: toastProgress 3s linear forwards;
+}
+@keyframes toastProgress { from { width: 100%; } to { width: 0%; } }
+.toast-close {
+  cursor: pointer;
+  color: var(--text3);
+  font-size: 16px;
+  transition: var(--transition-fast);
+}
+.toast-close:hover { color: var(--text); }
+
+/* ============================================================
+   HEALTH SCORE
+   ============================================================ */
+.health-score-ring {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+.score-center {
+  position: absolute;
+  text-align: center;
+}
+.score-number {
+  font-size: 44px;
+  font-weight: 900;
+  font-family: 'Orbitron', monospace;
+  line-height: 1;
+}
+.score-label { font-size: 11px; color: var(--text2); text-transform: uppercase; letter-spacing: 1px; }
+
+/* ============================================================
+   STREAK DISPLAY
+   ============================================================ */
+.streak-fire {
+  font-size: 36px;
+  animation: fireFlicker 1.5s ease-in-out infinite;
+}
+@keyframes fireFlicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); filter: hue-rotate(0deg); }
+  50% { transform: scale(1.1) rotate(2deg); filter: hue-rotate(30deg); }
+}
+
+/* ============================================================
+   FORTUNE CARD
+   ============================================================ */
+.fortune-card {
+  background: linear-gradient(135deg, rgba(124,58,237,0.15), rgba(6,182,212,0.1));
+  border: 1px solid rgba(124,58,237,0.3);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.fortune-crystal {
+  font-size: 60px;
+  display: block;
+  margin-bottom: 12px;
+  animation: crystalPulse 3s ease-in-out infinite;
+}
+@keyframes crystalPulse {
+  0%, 100% { transform: scale(1); filter: drop-shadow(0 0 10px rgba(124,58,237,0.5)); }
+  50% { transform: scale(1.08); filter: drop-shadow(0 0 25px rgba(124,58,237,0.9)); }
+}
+.fortune-text { font-size: 16px; line-height: 1.6; color: var(--text); font-style: italic; }
+
+/* ============================================================
+   CHALLENGE CARDS
+   ============================================================ */
+.challenge-card {
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  border: 1px solid var(--border2);
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.challenge-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.challenge-duration {
+  font-size: 32px;
+  font-weight: 900;
+  font-family: 'Orbitron', monospace;
+  margin-bottom: 4px;
+}
+.challenge-title { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.challenge-desc { font-size: 13px; color: var(--text2); margin-bottom: 16px; }
+.challenge-reward {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ============================================================
+   HEALTH AGE CALCULATOR
+   ============================================================ */
+.age-display {
+  font-size: 80px;
+  font-weight: 900;
+  font-family: 'Orbitron', monospace;
+  text-align: center;
+  line-height: 1;
+  margin: 20px 0 8px;
+}
+.age-compare { text-align: center; font-size: 14px; color: var(--text2); }
+
+/* ============================================================
+   CERTIFICATE
+   ============================================================ */
+.cert-card {
+  background: linear-gradient(135deg, #1a1a3e, #0f0f2e);
+  border: 3px solid;
+  border-image: linear-gradient(135deg, #fbbf24, #f59e0b, #d97706) 1;
+  border-radius: var(--radius-lg);
+  padding: 40px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.cert-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 50%, rgba(251,191,36,0.05), transparent 70%);
+}
+.cert-seal { font-size: 64px; margin-bottom: 12px; display: block; }
+.cert-title {
+  font-family: 'Orbitron', monospace;
+  font-size: 18px;
+  font-weight: 700;
+  color: #fbbf24;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.cert-body {
+  font-size: 15px;
+  color: var(--text2);
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+.cert-name {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--text);
+  font-family: 'Orbitron', monospace;
+  margin-bottom: 8px;
+}
+
+/* ============================================================
+   ANALYTICS
+   ============================================================ */
+.analytics-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+.record-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--border);
+}
+.record-item:last-child { border: none; }
+.record-icon { font-size: 22px; }
+.record-label { flex: 1; font-size: 13px; color: var(--text2); }
+.record-value { font-size: 15px; font-weight: 700; font-family: 'Orbitron', monospace; }
+
+/* ============================================================
+   MOBILE MENU
+   ============================================================ */
+.mobile-menu-btn {
+  display: none;
+  position: fixed;
+  top: 16px; left: 16px;
+  z-index: 200;
+  width: 44px; height: 44px;
+  background: var(--glass);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-sm);
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  cursor: pointer;
+  color: var(--text);
+  transition: var(--transition);
+}
+
+/* ============================================================
+   LEVEL UP ANIMATION
+   ============================================================ */
+.level-up-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.8);
+  backdrop-filter: blur(8px);
+}
+.level-up-overlay.show { display: flex; }
+.level-up-content {
+  text-align: center;
+  animation: levelUpAnim 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes levelUpAnim {
+  0% { opacity: 0; transform: scale(0.3) rotate(-10deg); }
+  60% { transform: scale(1.1) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+.level-up-emoji { font-size: 100px; display: block; margin-bottom: 16px; }
+.level-up-text {
+  font-family: 'Orbitron', monospace;
+  font-size: 48px;
+  font-weight: 900;
+  background: var(--grad2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+.level-up-rank { font-size: 20px; color: var(--text2); }
+.confetti {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9997;
+}
+
+/* ============================================================
+   SUGGESTION CARDS
+   ============================================================ */
+.suggestion-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  transition: var(--transition);
+  margin-bottom: 12px;
+  border-left: 4px solid var(--primary);
+}
+.suggestion-card:hover { background: var(--surface2); transform: translateX(4px); }
+.suggestion-card.nutrition { border-left-color: var(--accent2); }
+.suggestion-card.warning { border-left-color: var(--warning); }
+.suggestion-card.tip { border-left-color: var(--secondary); }
+.suggestion-icon { font-size: 22px; margin-bottom: 6px; }
+.suggestion-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+.suggestion-body { font-size: 12px; color: var(--text2); line-height: 1.6; }
+
+/* ============================================================
+   SECTION TITLES
+   ============================================================ */
+.section-title {
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+  margin-left: 8px;
+}
+
+/* ============================================================
+   MISC UTILITIES
+   ============================================================ */
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-4 { gap: 16px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 12px; }
+.mb-4 { margin-bottom: 16px; }
+.mb-6 { margin-bottom: 24px; }
+.text-sm { font-size: 13px; }
+.text-xs { font-size: 11px; }
+.text-center { text-align: center; }
+.text-muted { color: var(--text2); }
+.text-accent { color: var(--accent); }
+.text-primary { color: var(--primary-light); }
+.text-success { color: var(--success); }
+.text-danger { color: var(--danger); }
+.font-bold { font-weight: 700; }
+.font-black { font-weight: 900; }
+.orbitron { font-family: 'Orbitron', monospace; }
+.gradient-text {
+  background: var(--grad1);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  color: var(--text2);
+}
+.chip.green { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.3); color: var(--accent2); }
+.chip.blue { background: rgba(6,182,212,0.15); border-color: rgba(6,182,212,0.3); color: var(--secondary); }
+.chip.purple { background: rgba(124,58,237,0.15); border-color: rgba(124,58,237,0.3); color: var(--primary-light); }
+.chip.orange { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.3); color: var(--accent); }
+.separator { height: 1px; background: var(--border); margin: 20px 0; }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; padding: 16px; }
+  .mobile-menu-btn { display: flex; }
+  .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+  .page-title { font-size: 22px; }
+  .age-display { font-size: 60px; }
+}
+@media (max-width: 480px) {
+  .glass-card { padding: 16px; }
+  .main-content { padding: 12px; }
+}
+
+/* ============================================================
+   CUSTOM THEME VARIANTS
+   ============================================================ */
+[data-color-theme="ocean"] {
+  --primary: #0ea5e9;
+  --primary-light: #38bdf8;
+  --secondary: #6366f1;
+  --grad1: linear-gradient(135deg, #0ea5e9, #6366f1);
+}
+[data-color-theme="forest"] {
+  --primary: #059669;
+  --primary-light: #34d399;
+  --secondary: #84cc16;
+  --grad1: linear-gradient(135deg, #059669, #84cc16);
+}
+[data-color-theme="sunset"] {
+  --primary: #f97316;
+  --primary-light: #fb923c;
+  --secondary: #ec4899;
+  --grad1: linear-gradient(135deg, #f97316, #ec4899);
+}
+[data-color-theme="royal"] {
+  --primary: #7c3aed;
+  --primary-light: #a78bfa;
+  --secondary: #fbbf24;
+  --grad1: linear-gradient(135deg, #7c3aed, #fbbf24);
+}
+
+/* ============================================================
+   SPECIAL EFFECTS
+   ============================================================ */
+.glow-border {
+  box-shadow: 0 0 0 1px var(--primary), 0 0 20px rgba(124,58,237,0.3);
+}
+.shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.05), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.pulse-dot {
+  width: 8px; height: 8px;
+  border-radius: 50%;
+  background: var(--success);
+  display: inline-block;
+  animation: pulseDot 1.5s ease-in-out infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.5); opacity: 0.5; }
+}
+
+/* Water droplets animation */
+.water-drops {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.water-drop {
+  font-size: 22px;
+  cursor: pointer;
+  transition: var(--transition);
+  filter: grayscale(1);
+  opacity: 0.3;
+}
+.water-drop.filled {
+  filter: none;
+  opacity: 1;
+  animation: dropFill 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@keyframes dropFill {
+  0% { transform: scale(0.5); }
+  60% { transform: scale(1.3); }
+  100% { transform: scale(1); }
+}
+
+/* Mood selector */
+.mood-selector {
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  margin-top: 8px;
+}
+.mood-btn {
+  flex: 1;
+  padding: 12px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 2px solid transparent;
+  cursor: pointer;
+  text-align: center;
+  transition: var(--transition);
+  font-size: 24px;
+}
+.mood-btn:hover { background: var(--surface2); transform: scale(1.05); }
+.mood-btn.selected { border-color: var(--primary); background: rgba(124,58,237,0.15); transform: scale(1.1); }
+.mood-label { font-size: 10px; color: var(--text3); display: block; margin-top: 4px; }
+
+/* ============================================================
+   SHOP
+   ============================================================ */
+.shop-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 20px;
+  text-align: center;
+  transition: var(--transition);
+}
+.shop-item:hover { transform: translateY(-4px); border-color: var(--primary); }
+.shop-item.owned { border-color: var(--success); }
+.shop-price {
+  font-size: 14px;
+  color: var(--accent);
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 8px;
+}
+</style>
+</head>
+<body>
+
+<!-- Particle Canvas -->
+<canvas id="particle-canvas"></canvas>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- Level Up Overlay -->
+<div class="level-up-overlay" id="levelUpOverlay">
+  <div class="level-up-content">
+    <span class="level-up-emoji">⚡</span>
+    <div class="level-up-text">LEVEL UP!</div>
+    <div class="level-up-rank" id="levelUpRankText">You are now an Explorer</div>
+    <button class="btn btn-primary btn-lg" style="margin-top:24px" onclick="closeLevelUp()">Awesome! 🎉</button>
+  </div>
+</div>
+
+<!-- Mobile Menu Button -->
+<button class="mobile-menu-btn" id="mobileMenuBtn" onclick="toggleMobileMenu()">☰</button>
+
+<!-- App Wrapper -->
+<div class="app-wrapper">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">⚔️</div>
+      <div class="logo-text">
+        <h1>HealthQuest</h1>
+        <p>Level Up Your Life</p>
+      </div>
+    </div>
+
+    <!-- Player Card -->
+    <div class="player-card">
+      <div class="player-avatar" id="sidebarAvatar" onclick="openAvatarModal()">🧙</div>
+      <div class="player-name" id="sidebarName">Hero</div>
+      <div class="player-rank" id="sidebarRank">Beginner</div>
+      <div class="player-xp-bar">
+        <div class="player-xp-fill" id="sidebarXpFill" style="width:0%"></div>
+      </div>
+      <div class="xp-info">
+        <span id="sidebarXpText">0 XP</span>
+        <span id="sidebarXpNext">Next: 500 XP</span>
+      </div>
+      <div class="coin-display">🪙 <span id="sidebarCoins">0</span> Coins</div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-section-title">Main</div>
+    <div class="nav-item active" onclick="navigate('dashboard')" id="nav-dashboard">
+      <span class="nav-icon">🏠</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="navigate('tracker')" id="nav-tracker">
+      <span class="nav-icon">📊</span> Daily Tracker
+    </div>
+    <div class="nav-item" onclick="navigate('quests')" id="nav-quests">
+      <span class="nav-icon">⚔️</span> Daily Quests
+      <span class="nav-badge" id="questBadge">3</span>
+    </div>
+
+    <div class="nav-section-title">Adventure</div>
+    <div class="nav-item" onclick="navigate('map')" id="nav-map">
+      <span class="nav-icon">🗺️</span> Adventure Map
+    </div>
+    <div class="nav-item" onclick="navigate('bossbattle')" id="nav-bossbattle">
+      <span class="nav-icon">👹</span> Boss Battle
+    </div>
+    <div class="nav-item" onclick="navigate('challenges')" id="nav-challenges">
+      <span class="nav-icon">🏆</span> Challenges
+    </div>
+    <div class="nav-item" onclick="navigate('leaderboard')" id="nav-leaderboard">
+      <span class="nav-icon">🥇</span> Leaderboard
+    </div>
+
+    <div class="nav-section-title">Growth</div>
+    <div class="nav-item" onclick="navigate('badges')" id="nav-badges">
+      <span class="nav-icon">🎖️</span> Achievements
+    </div>
+    <div class="nav-item" onclick="navigate('analytics')" id="nav-analytics">
+      <span class="nav-icon">📈</span> Analytics
+    </div>
+    <div class="nav-item" onclick="navigate('insights')" id="nav-insights">
+      <span class="nav-icon">💡</span> AI Insights
+    </div>
+    <div class="nav-item" onclick="navigate('fortune')" id="nav-fortune">
+      <span class="nav-icon">🔮</span> Daily Fortune
+    </div>
+
+    <div class="nav-section-title">Profile</div>
+    <div class="nav-item" onclick="navigate('shop')" id="nav-shop">
+      <span class="nav-icon">🏪</span> Shop
+    </div>
+    <div class="nav-item" onclick="navigate('profile')" id="nav-profile">
+      <span class="nav-icon">👤</span> Profile
+    </div>
+    <div class="nav-item" onclick="navigate('certificates')" id="nav-certificates">
+      <span class="nav-icon">📜</span> Certificates
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="theme-toggle" onclick="toggleTheme()">
+        <span>🌙 Dark Mode</span>
+        <div class="toggle-switch on" id="themeToggle"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-content">
+
+    <!-- ======================================================
+         DASHBOARD PAGE
+         ====================================================== -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">🏠 Dashboard</div>
+          <div class="page-subtitle" id="dashGreeting">Good morning, Hero! Ready to level up? 🌟</div>
+        </div>
+        <div class="flex gap-2">
+          <div class="chip purple">🔥 <span id="dashStreak">0</span> Day Streak</div>
+          <div class="chip orange">❤️ Health Score: <span id="dashHealthScore">0</span></div>
+        </div>
+      </div>
+
+      <!-- Health Score Ring + Stats -->
+      <div class="grid-2 mb-6" style="grid-template-columns: 1fr 2fr;">
+        <div class="glass-card text-center">
+          <div class="section-title" style="justify-content:center">Health Score</div>
+          <div class="health-score-ring" style="height:200px; position:relative;">
+            <svg width="180" height="180" class="progress-ring">
+              <circle class="ring-track" cx="90" cy="90" r="80" stroke-width="14"/>
+              <circle class="ring-fill" id="healthScoreRing" cx="90" cy="90" r="80"
+                stroke-width="14" stroke="#7c3aed"
+                stroke-dasharray="502" stroke-dashoffset="502"
+                style="transition: stroke-dashoffset 1.5s ease;"/>
+            </svg>
+            <div class="score-center">
+              <div class="score-number gradient-text" id="healthScoreNum">0</div>
+              <div class="score-label">/ 100</div>
+            </div>
+          </div>
+          <div class="chip purple" style="margin:8px auto; display:inline-flex;" id="healthScoreGrade">Calculating...</div>
+          <div class="streak-fire" style="margin-top:8px;">🔥</div>
+          <div style="font-size:14px; color:var(--text2);" id="dashStreakLabel">0 Day Streak</div>
+        </div>
+
+        <div>
+          <div class="grid-2 mb-4" id="statCardsGrid">
+            <!-- Stat cards injected here -->
+          </div>
+          <!-- Fortune of the Day -->
+          <div class="fortune-card" style="padding:16px; text-align:left;">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+              <span>🔮</span>
+              <span style="font-size:13px; font-weight:700; color:var(--primary-light);">Today's Fortune</span>
+            </div>
+            <div class="fortune-text" style="font-size:13px;" id="dashFortune">Loading your fortune...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Rings -->
+      <div class="glass-card mb-6">
+        <div class="section-title">📊 Daily Progress Rings</div>
+        <div style="display:flex; gap:20px; flex-wrap:wrap; justify-content:space-around;" id="progressRings">
+          <!-- Rings injected -->
+        </div>
+      </div>
+
+      <!-- Today's Quests Preview -->
+      <div class="glass-card mb-6">
+        <div class="section-title" style="cursor:pointer" onclick="navigate('quests')">⚔️ Active Quests <span style="font-size:13px; color:var(--primary-light); font-weight:400;">View All →</span></div>
+        <div id="dashQuests"></div>
+      </div>
+
+      <!-- Quick Log -->
+      <div class="glass-card">
+        <div class="section-title">⚡ Quick Log</div>
+        <div class="grid-4" style="grid-template-columns: repeat(auto-fill, minmax(140px,1fr));">
+          <button class="btn btn-secondary btn-full" onclick="openModal('trackerModal')">🍽️ Log Meal</button>
+          <button class="btn btn-secondary btn-full" onclick="logWaterQuick()">💧 +1 Water</button>
+          <button class="btn btn-secondary btn-full" onclick="openModal('exerciseModal')">🏃 Log Exercise</button>
+          <button class="btn btn-secondary btn-full" onclick="openModal('sleepModal')">😴 Log Sleep</button>
+          <button class="btn btn-secondary btn-full" onclick="openModal('moodModal')">😊 Log Mood</button>
+          <button class="btn btn-secondary btn-full" onclick="navigate('bossbattle')">👹 Boss Battle</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         TRACKER PAGE
+         ====================================================== -->
+    <div class="page" id="page-tracker">
+      <div class="page-header">
+        <div>
+          <div class="page-title">📊 Daily Tracker</div>
+          <div class="page-subtitle">Log your health data and earn XP for every entry</div>
+        </div>
+        <button class="btn btn-primary" onclick="resetDayTracker()">🔄 New Day</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('tracker','nutrition')">🍽️ Nutrition</button>
+        <button class="tab-btn" onclick="switchTab('tracker','water')">💧 Hydration</button>
+        <button class="tab-btn" onclick="switchTab('tracker','exercise')">🏃 Exercise</button>
+        <button class="tab-btn" onclick="switchTab('tracker','sleep')">😴 Sleep</button>
+        <button class="tab-btn" onclick="switchTab('tracker','wellness')">🧘 Wellness</button>
+      </div>
+
+      <!-- Nutrition Tab -->
+      <div class="tab-panel active" id="tracker-tab-nutrition">
+        <div class="grid-2">
+          <div class="glass-card">
+            <div class="section-title">🍽️ Meals Today</div>
+            <div id="mealLog" style="margin-bottom:16px; max-height:280px; overflow-y:auto;"></div>
+            <button class="btn btn-primary btn-full" onclick="openModal('trackerModal')">+ Add Meal / Food</button>
+          </div>
+          <div class="glass-card">
+            <div class="section-title">📊 Calorie Overview</div>
+            <div style="text-align:center; margin-bottom:16px;">
+              <div style="font-size:48px; font-weight:900; font-family:'Orbitron',monospace;" id="calDisplay">0</div>
+              <div style="font-size:13px; color:var(--text2);">kcal consumed</div>
+              <div style="font-size:13px; color:var(--text3);">Goal: <span id="calGoalDisplay">2000</span> kcal</div>
+            </div>
+            <div class="stat-progress" style="height:12px; margin-bottom:16px;">
+              <div class="stat-progress-fill" id="calBar" style="width:0%; background:var(--grad5);"></div>
+            </div>
+            <div class="grid-2">
+              <div style="text-align:center; padding:12px; background:var(--surface); border-radius:8px;">
+                <div style="font-size:20px; font-weight:700; color:var(--accent2);" id="proteinDisplay">0g</div>
+                <div style="font-size:11px; color:var(--text3);">Protein</div>
+              </div>
+              <div style="text-align:center; padding:12px; background:var(--surface); border-radius:8px;">
+                <div style="font-size:20px; font-weight:700; color:var(--secondary);" id="carbsDisplay">0g</div>
+                <div style="font-size:11px; color:var(--text3);">Carbs</div>
+              </div>
+              <div style="text-align:center; padding:12px; background:var(--surface); border-radius:8px;">
+                <div style="font-size:20px; font-weight:700; color:var(--warning);" id="fatDisplay">0g</div>
+                <div style="font-size:11px; color:var(--text3);">Fat</div>
+              </div>
+              <div style="text-align:center; padding:12px; background:var(--surface); border-radius:8px;">
+                <div style="font-size:20px; font-weight:700; color:var(--success);" id="fruitVegDisplay">0</div>
+                <div style="font-size:11px; color:var(--text3);">Fruits/Veg</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Water Tab -->
+      <div class="tab-panel" id="tracker-tab-water">
+        <div class="glass-card">
+          <div class="section-title">💧 Hydration Tracker</div>
+          <div style="text-align:center; margin:20px 0;">
+            <div style="font-size:64px; font-weight:900; font-family:'Orbitron',monospace;" id="waterDisplay">0</div>
+            <div style="font-size:14px; color:var(--text2);">glasses of water</div>
+            <div style="font-size:13px; color:var(--text3);">Goal: 8 glasses (2 Liters)</div>
+          </div>
+          <div class="water-drops" id="waterDrops" style="justify-content:center; gap:12px;"></div>
+          <div style="margin-top:24px; display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="logWater()">💧 +1 Glass</button>
+            <button class="btn btn-secondary" onclick="removeWater()">↩ Remove</button>
+          </div>
+          <div class="stat-progress" style="margin-top:20px; height:12px;">
+            <div class="stat-progress-fill" id="waterBar" style="width:0%; background:linear-gradient(90deg,#06b6d4,#0ea5e9);"></div>
+          </div>
+          <div style="text-align:center; margin-top:8px; font-size:12px; color:var(--text3);" id="waterPercent">0% of daily goal</div>
+        </div>
+      </div>
+
+      <!-- Exercise Tab -->
+      <div class="tab-panel" id="tracker-tab-exercise">
+        <div class="grid-2">
+          <div class="glass-card">
+            <div class="section-title">🏃 Exercise Log</div>
+            <div id="exerciseLog" style="margin-bottom:16px; max-height:280px; overflow-y:auto;"></div>
+            <button class="btn btn-primary btn-full" onclick="openModal('exerciseModal')">+ Add Exercise</button>
+          </div>
+          <div class="glass-card">
+            <div class="section-title">📊 Activity Stats</div>
+            <div style="text-align:center; margin-bottom:20px;">
+              <div style="font-size:48px; font-weight:900; font-family:'Orbitron',monospace; color:var(--accent2);" id="calBurnedDisplay">0</div>
+              <div style="font-size:13px; color:var(--text2);">Calories burned</div>
+            </div>
+            <div class="form-group">
+              <div class="form-label">Step Count (estimated)</div>
+              <input type="number" class="form-input" id="stepCountInput" placeholder="e.g. 8000" 
+                value="0" onchange="updateSteps(this.value)">
+            </div>
+            <div style="text-align:center; padding:12px; background:var(--surface); border-radius:8px; margin-top:8px;">
+              <div style="font-size:24px; font-weight:700; color:var(--accent);" id="stepsDisplay">0</div>
+              <div style="font-size:11px; color:var(--text3);">Steps today (Goal: 10,000)</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sleep Tab -->
+      <div class="tab-panel" id="tracker-tab-sleep">
+        <div class="glass-card">
+          <div class="section-title">😴 Sleep Tracker</div>
+          <div class="form-row" style="margin-bottom:20px;">
+            <div class="form-group">
+              <div class="form-label">Bedtime</div>
+              <input type="time" class="form-input" id="bedtimeInput" value="23:00">
+            </div>
+            <div class="form-group">
+              <div class="form-label">Wake Time</div>
+              <input type="time" class="form-input" id="waketimeInput" value="07:00">
+            </div>
+          </div>
+          <button class="btn btn-primary mb-4" onclick="logSleep()">💾 Save Sleep Data</button>
+          <div class="grid-2">
+            <div style="text-align:center; padding:20px; background:var(--surface); border-radius:var(--radius);">
+              <div style="font-size:48px; font-weight:900; font-family:'Orbitron',monospace; color:var(--primary-light);" id="sleepHoursDisplay">-</div>
+              <div style="font-size:13px; color:var(--text2);">Hours Slept</div>
+            </div>
+            <div style="padding:20px; background:var(--surface); border-radius:var(--radius);">
+              <div class="form-label">Sleep Quality</div>
+              <div id="sleepQualityDisplay" style="font-size:14px; margin-top:8px; color:var(--text2);">Log sleep to see quality rating</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wellness Tab -->
+      <div class="tab-panel" id="tracker-tab-wellness">
+        <div class="glass-card">
+          <div class="section-title">🧘 Wellness Check-in</div>
+          <div class="form-group">
+            <div class="form-label">😊 Today's Mood</div>
+            <div class="mood-selector" id="moodSelector">
+              <div class="mood-btn" onclick="selectMood(1)" data-mood="1">😔<span class="mood-label">Terrible</span></div>
+              <div class="mood-btn" onclick="selectMood(2)" data-mood="2">😕<span class="mood-label">Bad</span></div>
+              <div class="mood-btn" onclick="selectMood(3)" data-mood="3">😐<span class="mood-label">Okay</span></div>
+              <div class="mood-btn" onclick="selectMood(4)" data-mood="4">😊<span class="mood-label">Good</span></div>
+              <div class="mood-btn" onclick="selectMood(5)" data-mood="5">🤩<span class="mood-label">Amazing</span></div>
+            </div>
+          </div>
+          <div class="separator"></div>
+          <div class="form-group">
+            <div class="form-label">⚡ Energy Level: <span id="energyVal">5</span>/10</div>
+            <input type="range" min="1" max="10" value="5" id="energySlider" 
+              oninput="document.getElementById('energyVal').textContent=this.value; updateEnergy(this.value)">
+          </div>
+          <div class="form-group">
+            <div class="form-label">📱 Screen Time (hours)</div>
+            <input type="number" class="form-input" id="screenTimeInput" placeholder="e.g. 3" min="0" max="24">
+          </div>
+          <div class="form-group">
+            <div class="form-label">📝 Journal Entry (optional)</div>
+            <textarea class="form-input" id="journalInput" rows="3" placeholder="How are you feeling today? What went well?"></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="saveWellness()">💾 Save Wellness Data</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         QUESTS PAGE
+         ====================================================== -->
+    <div class="page" id="page-quests">
+      <div class="page-header">
+        <div>
+          <div class="page-title">⚔️ Daily Quests</div>
+          <div class="page-subtitle">Complete quests to earn XP and Health Coins</div>
+        </div>
+        <div class="chip purple" id="questsCompleted">0 / 0 Complete</div>
+      </div>
+      <div id="questsList"></div>
+    </div>
+
+    <!-- ======================================================
+         ADVENTURE MAP PAGE
+         ====================================================== -->
+    <div class="page" id="page-map">
+      <div class="page-header">
+        <div>
+          <div class="page-title">🗺️ Adventure Map</div>
+          <div class="page-subtitle">Explore health realms and unlock new territories</div>
+        </div>
+      </div>
+      <div class="map-grid" id="mapGrid"></div>
+    </div>
+
+    <!-- ======================================================
+         BOSS BATTLE PAGE
+         ====================================================== -->
+    <div class="page" id="page-bossbattle">
+      <div class="page-header">
+        <div>
+          <div class="page-title">👹 Boss Battle</div>
+          <div class="page-subtitle">Defeat the weekly health villain with good habits!</div>
+        </div>
+        <div class="chip" id="bossWeekChip">Week 1 Battle</div>
+      </div>
+      <div class="grid-2">
+        <div id="bossCardContainer"></div>
+        <div class="glass-card">
+          <div class="section-title">⚔️ Attack Moves</div>
+          <div id="bossAttacks"></div>
+          <div class="separator"></div>
+          <div style="padding:14px; background:var(--surface); border-radius:var(--radius);">
+            <div style="font-size:13px; color:var(--text2); margin-bottom:8px;">Your Power Level</div>
+            <div style="font-size:28px; font-weight:900; font-family:'Orbitron',monospace; color:var(--accent);" id="playerPower">0</div>
+            <div style="font-size:11px; color:var(--text3);">Based on today's health score</div>
+          </div>
+          <div class="separator"></div>
+          <div style="font-size:13px; color:var(--text2);" id="bossHistory">
+            💡 Complete healthy actions to damage the boss!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         CHALLENGES PAGE
+         ====================================================== -->
+    <div class="page" id="page-challenges">
+      <div class="page-header">
+        <div>
+          <div class="page-title">🏆 Challenge Arena</div>
+          <div class="page-subtitle">Take on epic multi-day health challenges</div>
+        </div>
+      </div>
+      <div class="grid-3" id="challengeGrid"></div>
+      <div class="separator"></div>
+      <div class="section-title">📋 Active Challenges</div>
+      <div id="activeChallenges"></div>
+    </div>
+
+    <!-- ======================================================
+         LEADERBOARD PAGE
+         ====================================================== -->
+    <div class="page" id="page-leaderboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title">🥇 Leaderboard</div>
+          <div class="page-subtitle">Compete with the world's healthiest heroes</div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('leaderboard','weekly')">📅 Weekly</button>
+        <button class="tab-btn" onclick="switchTab('leaderboard','monthly')">📆 Monthly</button>
+        <button class="tab-btn" onclick="switchTab('leaderboard','alltime')">🏆 All Time</button>
+      </div>
+      <div class="tab-panel active" id="leaderboard-tab-weekly">
+        <div id="weeklyLeaderboard"></div>
+      </div>
+      <div class="tab-panel" id="leaderboard-tab-monthly">
+        <div id="monthlyLeaderboard"></div>
+      </div>
+      <div class="tab-panel" id="leaderboard-tab-alltime">
+        <div id="alltimeLeaderboard"></div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         BADGES PAGE
+         ====================================================== -->
+    <div class="page" id="page-badges">
+      <div class="page-header">
+        <div>
+          <div class="page-title">🎖️ Achievements</div>
+          <div class="page-subtitle" id="badgeCount">0 of 20 badges earned</div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('badges','all')">All</button>
+        <button class="tab-btn" onclick="switchTab('badges','earned')">Earned</button>
+        <button class="tab-btn" onclick="switchTab('badges','locked')">Locked</button>
+        <button class="tab-btn" onclick="switchTab('badges','secret')">🤫 Secret</button>
+      </div>
+      <div class="tab-panel active" id="badges-tab-all">
+        <div class="badge-grid" id="badgesAll"></div>
+      </div>
+      <div class="tab-panel" id="badges-tab-earned">
+        <div class="badge-grid" id="badgesEarned"></div>
+      </div>
+      <div class="tab-panel" id="badges-tab-locked">
+        <div class="badge-grid" id="badgesLocked"></div>
+      </div>
+      <div class="tab-panel" id="badges-tab-secret">
+        <div class="badge-grid" id="badgesSecret"></div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         ANALYTICS PAGE
+         ====================================================== -->
+    <div class="page" id="page-analytics">
+      <div class="page-header">
+        <div>
+          <div class="page-title">📈 Health Analytics</div>
+          <div class="page-subtitle">Your health data visualized</div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('analytics','overview')">Overview</button>
+        <button class="tab-btn" onclick="switchTab('analytics','records')">Personal Records</button>
+        <button class="tab-btn" onclick="switchTab('analytics','healthage')">Health Age</button>
+        <button class="tab-btn" onclick="switchTab('analytics','weekly')">Weekly Chart</button>
+      </div>
+      <div class="tab-panel active" id="analytics-tab-overview">
+        <div class="analytics-grid" id="analyticsOverview"></div>
+      </div>
+      <div class="tab-panel" id="analytics-tab-records">
+        <div class="glass-card">
+          <div class="section-title">🏅 Personal Records</div>
+          <div id="personalRecords"></div>
+        </div>
+      </div>
+      <div class="tab-panel" id="analytics-tab-healthage">
+        <div class="glass-card" style="max-width:500px; margin:0 auto;">
+          <div class="section-title">🧬 Health Age Calculator</div>
+          <div class="form-group">
+            <div class="form-label">Chronological Age</div>
+            <input type="number" class="form-input" id="chronoAge" placeholder="Your actual age" min="10" max="100">
+          </div>
+          <button class="btn btn-primary mb-4" onclick="calcHealthAge()">Calculate Health Age</button>
+          <div id="healthAgeResult" style="display:none;">
+            <div class="age-display gradient-text" id="healthAgeNum">25</div>
+            <div class="age-compare" id="healthAgeCompare">Your health age</div>
+            <div class="separator"></div>
+            <div id="healthAgeTips"></div>
+          </div>
+        </div>
+      </div>
+      <div class="tab-panel" id="analytics-tab-weekly">
+        <div class="glass-card">
+          <div class="section-title">📊 Weekly Health Score</div>
+          <canvas id="weeklyChart" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         AI INSIGHTS PAGE
+         ====================================================== -->
+    <div class="page" id="page-insights">
+      <div class="page-header">
+        <div>
+          <div class="page-title">💡 Health Insights</div>
+          <div class="page-subtitle">Rule-based personalized suggestions for you</div>
+        </div>
+        <button class="btn btn-primary" onclick="generateInsights()">🔄 Refresh</button>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('insights','nutrition')">🥗 Nutrition</button>
+        <button class="tab-btn" onclick="switchTab('insights','fitness')">💪 Fitness</button>
+        <button class="tab-btn" onclick="switchTab('insights','sleep')">😴 Sleep</button>
+        <button class="tab-btn" onclick="switchTab('insights','affirmations')">✨ Affirmations</button>
+      </div>
+      <div class="tab-panel active" id="insights-tab-nutrition">
+        <div id="nutritionInsights"></div>
+      </div>
+      <div class="tab-panel" id="insights-tab-fitness">
+        <div id="fitnessInsights"></div>
+      </div>
+      <div class="tab-panel" id="insights-tab-sleep">
+        <div id="sleepInsights"></div>
+      </div>
+      <div class="tab-panel" id="insights-tab-affirmations">
+        <div id="affirmationsList"></div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         FORTUNE PAGE
+         ====================================================== -->
+    <div class="page" id="page-fortune">
+      <div class="page-header">
+        <div>
+          <div class="page-title">🔮 Daily Fortune</div>
+          <div class="page-subtitle">Your health prophecy awaits</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="fortune-card">
+          <span class="fortune-crystal">🔮</span>
+          <div style="font-size:14px; color:var(--primary-light); font-weight:600; text-transform:uppercase; letter-spacing:2px; margin-bottom:12px;">Today's Prophecy</div>
+          <div class="fortune-text" id="fortuneText">Revealing your destiny...</div>
+          <button class="btn btn-primary" style="margin-top:20px;" onclick="newFortune()">🎲 New Fortune</button>
+        </div>
+        <div>
+          <div class="glass-card mb-4">
+            <div class="section-title">🌟 Daily Affirmation</div>
+            <div style="font-size:16px; line-height:1.8; color:var(--text); font-style:italic;" id="affirmationText">Loading...</div>
+          </div>
+          <div class="glass-card">
+            <div class="section-title">💊 Health Tip of the Day</div>
+            <div style="font-size:14px; line-height:1.7; color:var(--text2);" id="healthTipText">Loading...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         SHOP PAGE
+         ====================================================== -->
+    <div class="page" id="page-shop">
+      <div class="page-header">
+        <div>
+          <div class="page-title">🏪 Coin Shop</div>
+          <div class="page-subtitle">Spend your hard-earned Health Coins</div>
+        </div>
+        <div class="chip orange">🪙 <span id="shopCoins">0</span> Coins</div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('shop','themes')">🎨 Themes</button>
+        <button class="tab-btn" onclick="switchTab('shop','avatars')">🧙 Avatars</button>
+        <button class="tab-btn" onclick="switchTab('shop','powerups')">⚡ Power-Ups</button>
+      </div>
+      <div class="tab-panel active" id="shop-tab-themes">
+        <div class="grid-4" id="shopThemes"></div>
+      </div>
+      <div class="tab-panel" id="shop-tab-avatars">
+        <div class="grid-4" id="shopAvatars"></div>
+      </div>
+      <div class="tab-panel" id="shop-tab-powerups">
+        <div class="grid-4" id="shopPowerups"></div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         PROFILE PAGE
+         ====================================================== -->
+    <div class="page" id="page-profile">
+      <div class="page-header">
+        <div>
+          <div class="page-title">👤 Profile</div>
+          <div class="page-subtitle">Your hero stats and settings</div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="glass-card">
+          <div class="section-title">⚙️ Hero Setup</div>
+          <div class="form-group">
+            <div class="form-label">Hero Name</div>
+            <input type="text" class="form-input" id="heroName" placeholder="Enter your name">
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <div class="form-label">Age</div>
+              <input type="number" class="form-input" id="heroAge" placeholder="Age" min="1" max="120">
+            </div>
+            <div class="form-group">
+              <div class="form-label">Gender</div>
+              <select class="form-select" id="heroGender">
+                <option value="">Select</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <div class="form-label">Height (cm)</div>
+              <input type="number" class="form-input" id="heroHeight" placeholder="e.g. 170">
+            </div>
+            <div class="form-group">
+              <div class="form-label">Weight (kg)</div>
+              <input type="number" class="form-input" id="heroWeight" placeholder="e.g. 70">
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Daily Calorie Goal</div>
+            <input type="number" class="form-input" id="heroCalGoal" placeholder="e.g. 2000" value="2000">
+          </div>
+          <div class="form-group">
+            <div class="form-label">Fitness Level</div>
+            <select class="form-select" id="heroFitness">
+              <option value="beginner">Beginner</option>
+              <option value="intermediate">Intermediate</option>
+              <option value="advanced">Advanced</option>
+            </select>
+          </div>
+          <button class="btn btn-primary btn-full" onclick="saveProfile()">💾 Save Profile</button>
+        </div>
+        <div>
+          <div class="glass-card mb-4">
+            <div class="section-title">📊 Hero Stats</div>
+            <div id="heroStats"></div>
+          </div>
+          <div class="glass-card">
+            <div class="section-title">🛡️ Streak Protectors</div>
+            <div style="font-size:13px; color:var(--text2); margin-bottom:12px;">Use tokens to protect your streak on missed days</div>
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div style="font-size:36px;" id="streakTokenEmoji">🛡️</div>
+              <div>
+                <div style="font-size:24px; font-weight:700; font-family:'Orbitron',monospace;" id="streakTokenCount">0</div>
+                <div style="font-size:12px; color:var(--text3);">Protector Tokens</div>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="useStreakToken()">Use Token</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================
+         CERTIFICATES PAGE
+         ====================================================== -->
+    <div class="page" id="page-certificates">
+      <div class="page-header">
+        <div>
+          <div class="page-title">📜 Certificates</div>
+          <div class="page-subtitle">Your achievements in official document form</div>
+        </div>
+      </div>
+      <div class="grid-2" id="certificatesGrid"></div>
+    </div>
+
+  </main>
+</div>
+
+<!-- ============================================================
+     MODALS
+     ============================================================ -->
+
+<!-- Meal/Tracker Modal -->
+<div class="modal-overlay" id="trackerModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🍽️ Log Food / Meal</div>
+      <div class="modal-close" onclick="closeModal('trackerModal')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <div class="form-label">Food Name</div>
+        <input type="text" class="form-input" id="mealName" placeholder="e.g. Grilled Chicken Breast">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Calories (kcal)</div>
+          <input type="number" class="form-input" id="mealCals" placeholder="e.g. 300" min="0">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Meal Type</div>
+          <select class="form-select" id="mealType">
+            <option value="breakfast">Breakfast</option>
+            <option value="lunch">Lunch</option>
+            <option value="dinner">Dinner</option>
+            <option value="snack">Snack</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Protein (g)</div>
+          <input type="number" class="form-input" id="mealProtein" placeholder="e.g. 30" min="0">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Carbs (g)</div>
+          <input type="number" class="form-input" id="mealCarbs" placeholder="e.g. 40" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Fat (g)</div>
+          <input type="number" class="form-input" id="mealFat" placeholder="e.g. 10" min="0">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Fruit/Veg serving?</div>
+          <select class="form-select" id="mealFruitVeg">
+            <option value="0">No</option>
+            <option value="1">Yes (1 serving)</option>
+            <option value="2">Yes (2 servings)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="logMeal()">✅ Log This Meal (+20 XP)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Exercise Modal -->
+<div class="modal-overlay" id="exerciseModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🏃 Log Exercise</div>
+      <div class="modal-close" onclick="closeModal('exerciseModal')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <div class="form-label">Exercise Type</div>
+        <select class="form-select" id="exType">
+          <option value="running">🏃 Running</option>
+          <option value="walking">🚶 Walking</option>
+          <option value="cycling">🚴 Cycling</option>
+          <option value="swimming">🏊 Swimming</option>
+          <option value="gym">🏋️ Gym / Weights</option>
+          <option value="yoga">🧘 Yoga</option>
+          <option value="hiit">⚡ HIIT</option>
+          <option value="sports">⚽ Sports</option>
+          <option value="other">🏅 Other</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Duration (minutes)</div>
+          <input type="number" class="form-input" id="exDuration" placeholder="e.g. 30" min="1">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Intensity</div>
+          <select class="form-select" id="exIntensity">
+            <option value="low">Low</option>
+            <option value="moderate" selected>Moderate</option>
+            <option value="high">High</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="form-label">Calories Burned (optional)</div>
+        <input type="number" class="form-input" id="exCals" placeholder="Leave blank to auto-estimate" min="0">
+      </div>
+      <button class="btn btn-success btn-full" onclick="logExercise()">💪 Log Exercise (+30 XP)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Sleep Modal -->
+<div class="modal-overlay" id="sleepModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">😴 Log Sleep</div>
+      <div class="modal-close" onclick="closeModal('sleepModal')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div class="form-row">
+        <div class="form-group">
+          <div class="form-label">Bedtime</div>
+          <input type="time" class="form-input" id="sleepBedtime" value="23:00">
+        </div>
+        <div class="form-group">
+          <div class="form-label">Wake Time</div>
+          <input type="time" class="form-input" id="sleepWaketime" value="07:00">
+        </div>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="logSleepModal()">😴 Log Sleep (+25 XP)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Mood Modal -->
+<div class="modal-overlay" id="moodModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">😊 Log Mood</div>
+      <div class="modal-close" onclick="closeModal('moodModal')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div style="font-size:13px; color:var(--text2); margin-bottom:16px;">How are you feeling right now?</div>
+      <div class="mood-selector" id="moodSelectorModal">
+        <div class="mood-btn" onclick="selectMoodModal(1)" data-mood="1">😔<span class="mood-label">Terrible</span></div>
+        <div class="mood-btn" onclick="selectMoodModal(2)" data-mood="2">😕<span class="mood-label">Bad</span></div>
+        <div class="mood-btn" onclick="selectMoodModal(3)" data-mood="3">😐<span class="mood-label">Okay</span></div>
+        <div class="mood-btn" onclick="selectMoodModal(4)" data-mood="4">😊<span class="mood-label">Good</span></div>
+        <div class="mood-btn" onclick="selectMoodModal(5)" data-mood="5">🤩<span class="mood-label">Amazing</span></div>
+      </div>
+      <button class="btn btn-primary btn-full" style="margin-top:16px;" onclick="saveMoodModal()">💾 Save Mood (+10 XP)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Avatar Modal -->
+<div class="modal-overlay" id="avatarModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">🧙 Choose Avatar</div>
+      <div class="modal-close" onclick="closeModal('avatarModal')">✕</div>
+    </div>
+    <div class="modal-body">
+      <div style="display:grid; grid-template-columns:repeat(5,1fr); gap:8px;" id="avatarGrid"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Badge Detail Modal -->
+<div class="modal-overlay" id="badgeModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="badgeModalTitle">Badge Details</div>
+      <div class="modal-close" onclick="closeModal('badgeModal')">✕</div>
+    </div>
+    <div class="modal-body" id="badgeModalBody"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA LAYER
+// ============================================================
+
+const LEVELS = [
+  { name: 'Beginner', min: 0, max: 499, emoji: '🌱', color: '#64748b' },
+  { name: 'Explorer', min: 500, max: 1499, emoji: '🗺️', color: '#3b82f6' },
+  { name: 'Warrior', min: 1500, max: 3499, emoji: '⚔️', color: '#8b5cf6' },
+  { name: 'Champion', min: 3500, max: 6999, emoji: '🏆', color: '#f59e0b' },
+  { name: 'Master', min: 7000, max: 12999, emoji: '💎', color: '#06b6d4' },
+  { name: 'Health Legend', min: 13000, max: Infinity, emoji: '👑', color: '#fbbf24' }
+];
+
+const BADGES_DEF = [
+  { id: 'water_warrior', name: 'Water Warrior', emoji: '💧', desc: 'Drink 8 glasses of water in a day', secret: false, condition: (s) => s.waterToday >= 8 },
+  { id: 'fitness_beast', name: 'Fitness Beast', emoji: '🦁', desc: 'Exercise for 60+ minutes in a day', secret: false, condition: (s) => s.totalExercise >= 60 },
+  { id: 'nutrition_ninja', name: 'Nutrition Ninja', emoji: '🥷', desc: 'Log 5+ fruit/veg servings in a day', secret: false, condition: (s) => s.fruitVegToday >= 5 },
+  { id: 'wellness_wizard', name: 'Wellness Wizard', emoji: '🧙', desc: 'Maintain a health score of 80+ for a day', secret: false, condition: (s) => s.healthScore >= 80 },
+  { id: 'streak_titan', name: 'Streak Titan', emoji: '🔥', desc: 'Achieve a 7-day streak', secret: false, condition: (s) => s.streak >= 7 },
+  { id: 'sleep_champion', name: 'Sleep Champion', emoji: '😴', desc: 'Get 8 hours of sleep', secret: false, condition: (s) => s.sleepHours >= 8 },
+  { id: 'first_quest', name: 'Quest Starter', emoji: '⚔️', desc: 'Complete your first quest', secret: false, condition: (s) => s.totalQuestsCompleted >= 1 },
+  { id: 'calorie_master', name: 'Calorie Master', emoji: '🎯', desc: 'Hit your calorie goal perfectly (within 100 kcal)', secret: false, condition: (s) => Math.abs(s.caloriesToday - s.calorieGoal) <= 100 && s.caloriesToday > 0 },
+  { id: 'early_bird', name: 'Early Bird', emoji: '🐦', desc: 'Log data before 7 AM', secret: false, condition: (s) => s.earlyBird },
+  { id: 'iron_will', name: 'Iron Will', emoji: '⚙️', desc: 'Achieve a 14-day streak', secret: false, condition: (s) => s.streak >= 14 },
+  { id: 'legend_streak', name: 'Streak Legend', emoji: '🌟', desc: 'Achieve a 30-day streak', secret: false, condition: (s) => s.streak >= 30 },
+  { id: 'level_warrior', name: 'Warrior Rank', emoji: '🏅', desc: 'Reach Warrior level', secret: false, condition: (s) => s.totalXP >= 1500 },
+  { id: 'coin_hoarder', name: 'Coin Hoarder', emoji: '💰', desc: 'Accumulate 500 Health Coins', secret: false, condition: (s) => s.totalCoins >= 500 },
+  { id: 'boss_slayer', name: 'Boss Slayer', emoji: '🗡️', desc: 'Defeat a weekly boss', secret: false, condition: (s) => s.bossesDefeated >= 1 },
+  { id: 'night_owl', name: 'Night Owl', emoji: '🦉', desc: 'Log sleep past midnight', secret: true, condition: (s) => s.nightOwl },
+  { id: 'zen_master', name: 'Zen Master', emoji: '🧘', desc: 'Log mood as Amazing 3 days in a row', secret: true, condition: (s) => s.amazingMoodStreak >= 3 },
+  { id: 'overachiever', name: 'Overachiever', emoji: '🚀', desc: 'Complete ALL quests in a day', secret: true, condition: (s) => s.allQuestsToday },
+  { id: 'centurion', name: 'Centurion', emoji: '💯', desc: 'Achieve a perfect health score of 100', secret: true, condition: (s) => s.healthScore >= 100 },
+  { id: 'socialite', name: 'Shop Explorer', emoji: '🛍️', desc: 'Buy 3 items from the shop', secret: false, condition: (s) => s.shopItemsBought >= 3 },
+  { id: 'wellness_streak', name: 'Wellness Week', emoji: '🌈', desc: 'Complete wellness check-in 7 days in a row', secret: false, condition: (s) => s.wellnessStreak >= 7 },
+];
+
+const QUESTS_DEF = [
+  { id: 'q_water', name: 'Hydration Hero', desc: 'Drink 8 glasses of water', emoji: '💧', xp: 50, coins: 10, check: (s) => s.waterToday >= 8, progress: (s) => Math.min(s.waterToday, 8), max: 8, bg: 'linear-gradient(135deg, rgba(6,182,212,0.2), rgba(14,165,233,0.1))' },
+  { id: 'q_exercise', name: 'Fitness Champion', desc: 'Exercise for 30 minutes', emoji: '🏋️', xp: 80, coins: 15, check: (s) => s.totalExercise >= 30, progress: (s) => Math.min(s.totalExercise, 30), max: 30, bg: 'linear-gradient(135deg, rgba(16,185,129,0.2), rgba(5,150,105,0.1))' },
+  { id: 'q_calories', name: 'Nutrition Tracker', desc: 'Log 3 meals today', emoji: '🍽️', xp: 60, coins: 12, check: (s) => s.mealsLogged >= 3, progress: (s) => Math.min(s.mealsLogged, 3), max: 3, bg: 'linear-gradient(135deg, rgba(245,158,11,0.2), rgba(217,119,6,0.1))' },
+  { id: 'q_sleep', name: 'Dream Walker', desc: 'Get 7+ hours of sleep', emoji: '😴', xp: 60, coins: 10, check: (s) => s.sleepHours >= 7, progress: (s) => Math.min(s.sleepHours || 0, 7), max: 7, bg: 'linear-gradient(135deg, rgba(124,58,237,0.2), rgba(91,33,182,0.1))' },
+  { id: 'q_mood', name: 'Mood Logger', desc: 'Log your mood today', emoji: '😊', xp: 20, coins: 5, check: (s) => s.moodToday > 0, progress: (s) => s.moodToday > 0 ? 1 : 0, max: 1, bg: 'linear-gradient(135deg, rgba(236,72,153,0.2), rgba(219,39,119,0.1))' },
+  { id: 'q_fruitveg', name: 'Garden Warrior', desc: 'Eat 3+ fruit/veg servings', emoji: '🥦', xp: 50, coins: 10, check: (s) => s.fruitVegToday >= 3, progress: (s) => Math.min(s.fruitVegToday, 3), max: 3, bg: 'linear-gradient(135deg, rgba(34,197,94,0.2), rgba(21,128,61,0.1))' },
+  { id: 'q_steps', name: 'Step Counter', desc: 'Log 8,000 steps', emoji: '👟', xp: 70, coins: 15, check: (s) => s.stepsToday >= 8000, progress: (s) => Math.min(s.stepsToday || 0, 8000), max: 8000, bg: 'linear-gradient(135deg, rgba(249,115,22,0.2), rgba(234,88,12,0.1))' },
+  { id: 'q_wellness', name: 'Mindful Warrior', desc: 'Complete wellness check-in', emoji: '🧘', xp: 30, coins: 8, check: (s) => s.wellnessCheckin, progress: (s) => s.wellnessCheckin ? 1 : 0, max: 1, bg: 'linear-gradient(135deg, rgba(6,182,212,0.15), rgba(99,102,241,0.1))' },
+];
+
+const BOSSES = [
+  { name: 'Junk Food Monster', emoji: '🍔', hp: 100, weakness: 'nutrition', desc: 'Feeds on junk food choices. Defeat with healthy meals!' },
+  { name: 'Laziness Dragon', emoji: '🐉', hp: 100, weakness: 'exercise', desc: 'Grows stronger with inactivity. Destroy with workouts!' },
+  { name: 'Sugar Goblin', emoji: '🍭', hp: 100, weakness: 'nutrition', desc: 'Obsessed with sweets. Defeat by eating balanced meals!' },
+  { name: 'Sleepless Specter', emoji: '👻', hp: 100, weakness: 'sleep', desc: 'Thrives when you\'re tired. Banish with proper rest!' },
+  { name: 'Stress Demon', emoji: '😈', hp: 100, weakness: 'wellness', desc: 'Feeds on anxiety. Defeat with mindfulness and good mood!' },
+];
+
+const FORTUNES = [
+  "The water you drink today will fuel tomorrow's victories. A champion is born from habits, not moments.",
+  "Your body is a temple — today you shall honor it with movement and nourishment.",
+  "The stars align for a breakthrough. Small steps today will echo as giant leaps by week's end.",
+  "Rest is not weakness — it is the forge where strength is made. Sleep well, rise mightier.",
+  "Every vegetable you eat is a weapon in your arsenal against fatigue and disease.",
+  "The ancient scrolls speak: those who hydrate properly unlock boundless energy and clarity.",
+  "A hidden power awakens within you today. Exercise will unleash it.",
+  "The universe rewards consistency. Your streak shall grow stronger with each passing dawn.",
+  "Your immune system sends gratitude for every healthy choice you've made this week.",
+  "Like a phoenix, your metabolism rises stronger with each nutritious meal.",
+  "The path to your best self is paved with mindful moments and conscious choices.",
+  "Mountains are climbed one step at a time. Your health journey is no different — keep going!",
+  "Today's sweat is tomorrow's glow. The effort you invest now multiplies tenfold.",
+  "Ancient wisdom whispers: balance is the key to longevity. Honor all five pillars of health.",
+  "A breakthrough moment is near. The universe conspires in favor of those who persist.",
+];
+
+const AFFIRMATIONS = [
+  "I am stronger than yesterday and getting better every day. 💪",
+  "My body deserves love, nourishment, and care. I give it all three. 🌟",
+  "Every healthy choice I make is an act of self-love. 💚",
+  "I am committed to becoming the best version of myself. 🚀",
+  "My consistency is building a foundation for extraordinary health. 🏗️",
+  "I am proud of every step I take toward my wellness goals. 🎯",
+  "I choose health not because I have to, but because I deserve it. ✨",
+  "Every breath, every step, every choice — I am moving toward greatness. 🌈",
+  "My energy is high, my mind is clear, and my body is strong. ⚡",
+  "I embrace challenges as opportunities to grow stronger and wiser. 🌱",
+];
+
+const HEALTH_TIPS = [
+  "💧 Drinking water before meals can reduce calorie intake by up to 13%!",
+  "🧠 Exercise boosts BDNF — a brain protein that improves memory and mood!",
+  "😴 Poor sleep can increase hunger hormones by 24% — rest is crucial for weight management.",
+  "🥗 Eating 30 different plant foods per week improves gut microbiome diversity dramatically.",
+  "🚶 A 10-minute walk after meals can lower blood sugar by 22%!",
+  "🌿 Mindful eating (eating without screens) reduces overeating by up to 30%.",
+  "💪 Resistance training for just 20 minutes, 3x per week, increases metabolism for days.",
+  "🧘 5 minutes of deep breathing can lower cortisol and reduce inflammation.",
+  "🍎 An apple a day really does help! Quercetin in apples is a powerful antioxidant.",
+  "⏰ Consistent sleep timing matters more than sleep duration for metabolic health.",
+];
+
+const MAP_ZONES = [
+  { id: 'forest', name: 'Forest of Fitness', emoji: '🌲', desc: 'Master your exercise routine in the ancient woods', color: '#059669', unlockXP: 0, unlocked: true, bg: 'linear-gradient(135deg, rgba(5,150,105,0.3), rgba(4,120,87,0.2))', border: '#059669' },
+  { id: 'river', name: 'River of Hydration', emoji: '🌊', desc: 'Flow with optimal hydration in the crystal river', color: '#0ea5e9', unlockXP: 500, bg: 'linear-gradient(135deg, rgba(14,165,233,0.3), rgba(6,182,212,0.2))', border: '#0ea5e9' },
+  { id: 'kingdom', name: 'Kingdom of Nutrition', emoji: '🏰', desc: 'Rule your plate in the grand nutrition kingdom', color: '#f59e0b', unlockXP: 1500, bg: 'linear-gradient(135deg, rgba(245,158,11,0.3), rgba(217,119,6,0.2))', border: '#f59e0b' },
+  { id: 'temple', name: 'Temple of Wellness', emoji: '⛩️', desc: 'Find inner peace at the ancient wellness temple', color: '#8b5cf6', unlockXP: 3500, bg: 'linear-gradient(135deg, rgba(139,92,246,0.3), rgba(109,40,217,0.2))', border: '#8b5cf6' },
+  { id: 'summit', name: 'Summit of Legends', emoji: '🏔️', desc: 'Reach the peak where only Health Legends dwell', color: '#fbbf24', unlockXP: 7000, bg: 'linear-gradient(135deg, rgba(251,191,36,0.3), rgba(245,158,11,0.2))', border: '#fbbf24' },
+  { id: 'cosmos', name: 'Cosmos of Mastery', emoji: '🌌', desc: 'Transcend to the cosmos as the ultimate health master', color: '#ec4899', unlockXP: 13000, bg: 'linear-gradient(135deg, rgba(236,72,153,0.3), rgba(219,39,119,0.2))', border: '#ec4899' },
+];
+
+const SHOP_THEMES = [
+  { id: 'default', name: 'Nebula', emoji: '🌌', cost: 0, color: 'royal' },
+  { id: 'ocean', name: 'Ocean', emoji: '🌊', cost: 100, color: 'ocean' },
+  { id: 'forest', name: 'Forest', emoji: '🌲', cost: 150, color: 'forest' },
+  { id: 'sunset', name: 'Sunset', emoji: '🌅', cost: 200, color: 'sunset' },
+];
+
+const SHOP_AVATARS = [
+  { id: 'av1', emoji: '🧙', name: 'Wizard', cost: 0 },
+  { id: 'av2', emoji: '🦸', name: 'Hero', cost: 50 },
+  { id: 'av3', emoji: '🧝', name: 'Elf', cost: 80 },
+  { id: 'av4', emoji: '🧛', name: 'Vampire', cost: 100 },
+  { id: 'av5', emoji: '🤺', name: 'Fencer', cost: 120 },
+  { id: 'av6', emoji: '🏇', name: 'Knight', cost: 150 },
+  { id: 'av7', emoji: '🦹', name: 'Villain', cost: 200 },
+  { id: 'av8', emoji: '👽', name: 'Alien', cost: 300 },
+];
+
+const SHOP_POWERUPS = [
+  { id: 'xp_boost', name: 'XP Boost', emoji: '⚡', desc: '2x XP for next 5 logs', cost: 80 },
+  { id: 'streak_shield', name: 'Streak Shield', emoji: '🛡️', desc: '+1 Streak Protector Token', cost: 150 },
+  { id: 'calorie_cheat', name: 'Calorie Pass', emoji: '🎟️', desc: 'One free day, no penalty', cost: 200 },
+  { id: 'xp_mega', name: 'Mega Boost', emoji: '🚀', desc: '+500 bonus XP instantly', cost: 500 },
+];
+
+const CHALLENGES_DEF = [
+  { id: 'c7', days: 7, title: '7-Day Vitality Sprint', desc: 'Build momentum with a week of healthy habits', emoji: '⚡', xp: 500, coins: 100, color: 'linear-gradient(135deg, #059669, #06b6d4)' },
+  { id: 'c14', days: 14, title: '14-Day Warrior Path', desc: 'Forge iron discipline over two powerful weeks', emoji: '⚔️', xp: 1200, coins: 250, color: 'linear-gradient(135deg, #7c3aed, #ec4899)' },
+  { id: 'c30', days: 30, title: '30-Day Legend Trial', desc: 'The ultimate test to become a Health Legend', emoji: '👑', xp: 3000, coins: 600, color: 'linear-gradient(135deg, #f59e0b, #ef4444)' },
+];
+
+// ============================================================
+// STATE
+// ============================================================
+
+let state = {
+  // Player
+  name: 'Hero',
+  avatar: '🧙',
+  age: null,
+  gender: '',
+  height: null,
+  weight: null,
+  calorieGoal: 2000,
+  fitnessLevel: 'beginner',
+  totalXP: 0,
+  coins: 0,
+  streak: 0,
+  lastLoginDate: '',
+  streakTokens: 0,
+  shopItemsBought: 0,
+  bossesDefeated: 0,
+  totalQuestsCompleted: 0,
+  amazingMoodStreak: 0,
+  wellnessStreak: 0,
+  xpBoostCount: 0,
+  activeTheme: 'default',
+  activeAvatar: 'av1',
+  activeChallenges: [],
+  earnedBadges: [],
+  ownedAvatars: ['av1'],
+  ownedThemes: ['default'],
+  certificates: [],
+  bossHP: {},
+  weeklyScores: [0, 0, 0, 0, 0, 0, 0],
+  history: [],
+  nightOwl: false,
+  earlyBird: false,
+
+  // Today's data
+  waterToday: 0,
+  caloriesToday: 0,
+  proteinToday: 0,
+  carbsToday: 0,
+  fatToday: 0,
+  fruitVegToday: 0,
+  mealsToday: [],
+  mealsLogged: 0,
+  totalExercise: 0,
+  exerciseLog: [],
+  calBurned: 0,
+  stepsToday: 0,
+  sleepHours: 0,
+  bedtime: '',
+  waketime: '',
+  moodToday: 0,
+  energyToday: 5,
+  screenTime: 0,
+  wellnessCheckin: false,
+  questsCompleted: [],
+  healthScore: 0,
+  allQuestsToday: false,
+};
+
+let tempMoodModal = 0;
+
+// ============================================================
+// STORAGE
+// ============================================================
+
+function saveState() {
+  localStorage.setItem('hq_state', JSON.stringify(state));
+}
+
+function loadState() {
+  const saved = localStorage.getItem('hq_state');
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      state = { ...state, ...parsed };
+    } catch (e) { console.error('Failed to load state', e); }
+  }
+}
+
+// ============================================================
+// DATE / STREAK
+// ============================================================
+
+function getTodayKey() {
+  return new Date().toISOString().split('T')[0];
+}
+
+function checkDayReset() {
+  const today = getTodayKey();
+  if (state.lastLoginDate !== today) {
+    const yesterday = new Date();
+    yesterday.setDate(yesterday.getDate() - 1);
+    const yKey = yesterday.toISOString().split('T')[0];
+
+    if (state.lastLoginDate === yKey) {
+      state.streak++;
+    } else if (state.lastLoginDate && state.lastLoginDate !== today) {
+      if (state.streakTokens > 0) {
+        state.streakTokens--;
+        showToast('🛡️', 'Streak Protected!', 'A token was used to protect your streak!', 'success');
+      } else {
+        state.streak = 1;
+      }
+    } else if (!state.lastLoginDate) {
+      state.streak = 1;
+    }
+
+    // Save yesterday score
+    if (state.lastLoginDate) {
+      state.weeklyScores.push(state.healthScore);
+      if (state.weeklyScores.length > 7) state.weeklyScores.shift();
+      state.history.push({ date: state.lastLoginDate, score: state.healthScore, xp: state.totalXP });
+    }
+
+    // Reset daily data
+    resetDailyData();
+    state.lastLoginDate = today;
+    saveState();
+  }
+}
+
+function resetDailyData() {
+  state.waterToday = 0;
+  state.caloriesToday = 0;
+  state.proteinToday = 0;
+  state.carbsToday = 0;
+  state.fatToday = 0;
+  state.fruitVegToday = 0;
+  state.mealsToday = [];
+  state.mealsLogged = 0;
+  state.totalExercise = 0;
+  state.exerciseLog = [];
+  state.calBurned = 0;
+  state.stepsToday = 0;
+  state.sleepHours = 0;
+  state.moodToday = 0;
+  state.energyToday = 5;
+  state.screenTime = 0;
+  state.wellnessCheckin = false;
+  state.questsCompleted = [];
+  state.allQuestsToday = false;
+  state.earlyBird = false;
+  state.nightOwl = false;
+  state.healthScore = 0;
+}
+
+function resetDayTracker() {
+  if (!confirm('Start a new day? This will reset today\'s data.')) return;
+  resetDailyData();
+  state.lastLoginDate = getTodayKey();
+  saveState();
+  refreshAll();
+  showToast('🌅', 'New Day Started!', 'Your daily tracker has been reset. Good luck!', 'success');
+}
+
+// ============================================================
+// XP & LEVELS
+// ============================================================
+
+function getLevel(xp) {
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (xp >= LEVELS[i].min) return LEVELS[i];
+  }
+  return LEVELS[0];
+}
+
+function getLevelIndex(xp) {
+  for (let i = LEVELS.length - 1; i >= 0; i--) {
+    if (xp >= LEVELS[i].min) return i;
+  }
+  return 0;
+}
+
+function getXPProgress(xp) {
+  const lvl = getLevel(xp);
+  const nextLvl = LEVELS[getLevelIndex(xp) + 1];
+  if (!nextLvl) return 100;
+  const progress = (xp - lvl.min) / (nextLvl.min - lvl.min) * 100;
+  return Math.min(100, Math.max(0, progress));
+}
+
+function getXPToNext(xp) {
+  const idx = getLevelIndex(xp);
+  if (idx >= LEVELS.length - 1) return 0;
+  return LEVELS[idx + 1].min - xp;
+}
+
+function awardXP(amount, reason) {
+  if (state.xpBoostCount > 0) {
+    amount *= 2;
+    state.xpBoostCount--;
+  }
+  const prevLevel = getLevelIndex(state.totalXP);
+  state.totalXP += amount;
+  const newLevel = getLevelIndex(state.totalXP);
+  saveState();
+  showToast('⚡', `+${amount} XP!`, reason, 'xp');
+  if (newLevel > prevLevel) {
+    setTimeout(() => showLevelUp(LEVELS[newLevel]), 800);
+  }
+  updateSidebarPlayer();
+}
+
+function awardCoins(amount, reason) {
+  state.coins += amount;
+  saveState();
+  showToast('🪙', `+${amount} Coins!`, reason, 'coin');
+  updateSidebarPlayer();
+}
+
+function showLevelUp(level) {
+  document.getElementById('levelUpRankText').textContent = `You are now ${level.emoji} ${level.name}!`;
+  document.getElementById('levelUpOverlay').classList.add('show');
+  launchConfetti();
+  awardCoins(50, 'Level Up Bonus!');
+  earnCertificate(`Level Up: ${level.name}`, level.emoji);
+}
+
+function closeLevelUp() {
+  document.getElementById('levelUpOverlay').classList.remove('show');
+}
+
+// ============================================================
+// HEALTH SCORE
+// ============================================================
+
+function calcHealthScore() {
+  let score = 0;
+  // Water (20 pts)
+  score += Math.min(20, (state.waterToday / 8) * 20);
+  // Calories (20 pts) — within 200 of goal
+  if (state.caloriesToday > 0) {
+    const diff = Math.abs(state.caloriesToday - state.calorieGoal);
+    score += Math.max(0, 20 - (diff / state.calorieGoal) * 40);
+  }
+  // Exercise (20 pts)
+  score += Math.min(20, (state.totalExercise / 30) * 20);
+  // Sleep (20 pts)
+  score += Math.min(20, (state.sleepHours / 8) * 20);
+  // Mood/Wellness (10 pts)
+  score += Math.min(10, state.moodToday * 2);
+  // Fruits/Veg (10 pts)
+  score += Math.min(10, state.fruitVegToday * 2);
+
+  state.healthScore = Math.round(Math.min(100, score));
+  return state.healthScore;
+}
+
+function getHealthGrade(score) {
+  if (score >= 90) return { label: 'Excellent 🌟', color: '#22c55e' };
+  if (score >= 75) return { label: 'Great 💪', color: '#06b6d4' };
+  if (score >= 60) return { label: 'Good 😊', color: '#3b82f6' };
+  if (score >= 40) return { label: 'Fair ⚡', color: '#f59e0b' };
+  return { label: 'Needs Work 💡', color: '#ef4444' };
+}
+
+// ============================================================
+// QUESTS
+// ============================================================
+
+function checkQuests() {
+  QUESTS_DEF.forEach(q => {
+    if (!state.questsCompleted.includes(q.id) && q.check(state)) {
+      state.questsCompleted.push(q.id);
+      state.totalQuestsCompleted++;
+      awardXP(q.xp, `Quest: ${q.name} complete!`);
+      awardCoins(q.coins, `Quest reward: ${q.name}`);
+      showToast(q.emoji, 'Quest Complete!', q.name, 'quest');
+    }
+  });
+  state.allQuestsToday = state.questsCompleted.length >= QUESTS_DEF.length;
+  const incomplete = QUESTS_DEF.filter(q => !state.questsCompleted.includes(q.id)).length;
+  const badge = document.getElementById('questBadge');
+  if (badge) badge.textContent = incomplete;
+}
+
+// ============================================================
+// BADGES
+// ============================================================
+
+function checkBadges() {
+  BADGES_DEF.forEach(b => {
+    if (!state.earnedBadges.includes(b.id) && b.condition(state)) {
+      state.earnedBadges.push(b.id);
+      showToast(b.emoji, 'Badge Unlocked!', b.name, 'badge');
+      saveState();
+    }
+  });
+}
+
+// ============================================================
+// LOGGING FUNCTIONS
+// ============================================================
+
+function logMeal() {
+  const name = document.getElementById('mealName').value.trim();
+  const cals = parseInt(document.getElementById('mealCals').value) || 0;
+  const type = document.getElementById('mealType').value;
+  const protein = parseInt(document.getElementById('mealProtein').value) || 0;
+  const carbs = parseInt(document.getElementById('mealCarbs').value) || 0;
+  const fat = parseInt(document.getElementById('mealFat').value) || 0;
+  const fv = parseInt(document.getElementById('mealFruitVeg').value) || 0;
+
+  if (!name) { showToast('⚠️', 'Missing Name', 'Please enter food name', 'warn'); return; }
+
+  const meal = { name, cals, type, protein, carbs, fat, fv, time: new Date().toLocaleTimeString() };
+  state.mealsToday.push(meal);
+  state.mealsLogged++;
+  state.caloriesToday += cals;
+  state.proteinToday += protein;
+  state.carbsToday += carbs;
+  state.fatToday += fat;
+  state.fruitVegToday += fv;
+
+  // Check earlyBird
+  const h = new Date().getHours();
+  if (h < 7) state.earlyBird = true;
+
+  closeModal('trackerModal');
+  clearMealForm();
+  awardXP(20, `Logged: ${name}`);
+  afterLog();
+}
+
+function clearMealForm() {
+  ['mealName','mealCals','mealProtein','mealCarbs','mealFat'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+}
+
+function logWater() {
+  if (state.waterToday < 16) {
+    state.waterToday++;
+    awardXP(5, 'Drank water! 💧');
+    afterLog();
+  }
+}
+
+function logWaterQuick() { logWater(); navigate('tracker'); }
+function removeWater() {
+  if (state.waterToday > 0) {
+    state.waterToday--;
+    afterLog();
+  }
+}
+
+function logExercise() {
+  const type = document.getElementById('exType').value;
+  const duration = parseInt(document.getElementById('exDuration').value) || 0;
+  const intensity = document.getElementById('exIntensity').value;
+  let cals = parseInt(document.getElementById('exCals').value) || 0;
+
+  if (duration <= 0) { showToast('⚠️', 'Invalid', 'Enter duration in minutes', 'warn'); return; }
+
+  // Estimate calories
+  if (!cals) {
+    const mets = { low: 4, moderate: 7, high: 10 };
+    cals = Math.round((mets[intensity] * (state.weight || 70) * duration) / 60);
+  }
+
+  const exEmojis = { running:'🏃',walking:'🚶',cycling:'🚴',swimming:'🏊',gym:'🏋️',yoga:'🧘',hiit:'⚡',sports:'⚽',other:'🏅' };
+  const ex = { type, emoji: exEmojis[type] || '🏅', duration, intensity, cals, time: new Date().toLocaleTimeString() };
+
+  state.exerciseLog.push(ex);
+  state.totalExercise += duration;
+  state.calBurned += cals;
+
+  closeModal('exerciseModal');
+  document.getElementById('exDuration').value = '';
+  document.getElementById('exCals').value = '';
+
+  awardXP(30, `Exercise: ${type} for ${duration}min`);
+  afterLog();
+}
+
+function logSleep() {
+  const bed = document.getElementById('bedtimeInput').value;
+  const wake = document.getElementById('waketimeInput').value;
+  processSleep(bed, wake);
+  awardXP(25, 'Sleep logged! 😴');
+  afterLog();
+}
+
+function logSleepModal() {
+  const bed = document.getElementById('sleepBedtime').value;
+  const wake = document.getElementById('sleepWaketime').value;
+  processSleep(bed, wake);
+  closeModal('sleepModal');
+  awardXP(25, 'Sleep logged! 😴');
+  afterLog();
+}
+
+function processSleep(bed, wake) {
+  if (!bed || !wake) return;
+  state.bedtime = bed;
+  state.waketime = wake;
+
+  const [bh, bm] = bed.split(':').map(Number);
+  const [wh, wm] = wake.split(':').map(Number);
+  let bedMins = bh * 60 + bm;
+  let wakeMins = wh * 60 + wm;
+  if (wakeMins < bedMins) wakeMins += 24 * 60;
+  state.sleepHours = (wakeMins - bedMins) / 60;
+
+  if (bh >= 23 || bh < 2) state.nightOwl = true;
+  updateSleepDisplay();
+}
+
+function updateSleepDisplay() {
+  const el = document.getElementById('sleepHoursDisplay');
+  if (el) el.textContent = state.sleepHours.toFixed(1);
+  const qEl = document.getElementById('sleepQualityDisplay');
+  if (qEl) {
+    const h = state.sleepHours;
+    if (h >= 8) qEl.innerHTML = '⭐⭐⭐⭐⭐ Excellent sleep!';
+    else if (h >= 7) qEl.innerHTML = '⭐⭐⭐⭐ Good sleep';
+    else if (h >= 6) qEl.innerHTML = '⭐⭐⭐ Fair sleep';
+    else qEl.innerHTML = '⭐⭐ Needs improvement';
+  }
+}
+
+function selectMood(val) {
+  state.moodToday = val;
+  document.querySelectorAll('#moodSelector .mood-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelector(`#moodSelector [data-mood="${val}"]`)?.classList.add('selected');
+  if (val === 5) {
+    state.amazingMoodStreak = (state.amazingMoodStreak || 0) + 1;
+  } else {
+    state.amazingMoodStreak = 0;
+  }
+  afterLog();
+  awardXP(5, 'Mood logged!');
+}
+
+function selectMoodModal(val) {
+  tempMoodModal = val;
+  document.querySelectorAll('#moodSelectorModal .mood-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelector(`#moodSelectorModal [data-mood="${val}"]`)?.classList.add('selected');
+}
+
+function saveMoodModal() {
+  if (!tempMoodModal) { showToast('⚠️', 'Select Mood', 'Please select a mood', 'warn'); return; }
+  state.moodToday = tempMoodModal;
+  if (tempMoodModal === 5) state.amazingMoodStreak = (state.amazingMoodStreak || 0) + 1;
+  else state.amazingMoodStreak = 0;
+  closeModal('moodModal');
+  awardXP(10, 'Mood logged!');
+  afterLog();
+}
+
+function updateSteps(val) {
+  state.stepsToday = parseInt(val) || 0;
+  const el = document.getElementById('stepsDisplay');
+  if (el) el.textContent = state.stepsToday.toLocaleString();
+  afterLog();
+}
+
+function updateEnergy(val) {
+  state.energyToday = parseInt(val) || 5;
+}
+
+function saveWellness() {
+  const st = parseInt(document.getElementById('screenTimeInput').value) || 0;
+  state.screenTime = st;
+  state.wellnessCheckin = true;
+  state.wellnessStreak = (state.wellnessStreak || 0) + 1;
+  awardXP(15, 'Wellness check-in complete!');
+  afterLog();
+  showToast('🧘', 'Wellness Logged!', 'Great job checking in today!', 'success');
+}
+
+function afterLog() {
+  calcHealthScore();
+  checkQuests();
+  checkBadges();
+  damageBoss();
+  saveState();
+  refreshAll();
+}
+
+// ============================================================
+// BOSS BATTLE
+// ============================================================
+
+function getCurrentBoss() {
+  const week = Math.floor(Date.now() / (7 * 24 * 60 * 60 * 1000)) % BOSSES.length;
+  return BOSSES[week];
+}
+
+function getBossHP() {
+  const boss = getCurrentBoss();
+  const key = 'boss_' + getTodayKey().slice(0, 7); // monthly key
+  if (state.bossHP[key] === undefined) state.bossHP[key] = 100;
+  return state.bossHP[key];
+}
+
+function damageBoss() {
+  const boss = getCurrentBoss();
+  const key = 'boss_' + getTodayKey().slice(0, 7);
+  if (state.bossHP[key] === undefined) state.bossHP[key] = 100;
+
+  let dmg = 0;
+  if (boss.weakness === 'nutrition') dmg = state.mealsLogged * 3 + state.fruitVegToday * 2;
+  if (boss.weakness === 'exercise') dmg = Math.floor(state.totalExercise / 5);
+  if (boss.weakness === 'sleep') dmg = state.sleepHours * 2;
+  if (boss.weakness === 'wellness') dmg = state.moodToday * 3 + (state.wellnessCheckin ? 10 : 0);
+  dmg += Math.floor(state.healthScore / 10);
+
+  const prevHP = state.bossHP[key];
+  state.bossHP[key] = Math.max(0, 100 - dmg);
+
+  if (prevHP > 0 && state.bossHP[key] <= 0) {
+    state.bossesDefeated++;
+    showToast('🗡️', 'BOSS DEFEATED!', `${boss.name} has been vanquished!`, 'success');
+    awardXP(200, `Boss Defeated: ${boss.name}!`);
+    awardCoins(100, 'Boss defeat reward!');
+    earnCertificate(`Boss Defeated: ${boss.name}`, boss.emoji);
+    checkBadges();
+  }
+}
+
+// ============================================================
+// CERTIFICATES
+// ============================================================
+
+function earnCertificate(title, emoji) {
+  if (!state.certificates.find(c => c.title === title)) {
+    state.certificates.push({ title, emoji, date: new Date().toLocaleDateString() });
+    saveState();
+  }
+}
+
+// ============================================================
+// PARTICLES
+// ============================================================
+
+function initParticles() {
+  const canvas = document.getElementById('particle-canvas');
+  const ctx = canvas.getContext('2d');
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+
+  const particles = Array.from({ length: 60 }, () => ({
+    x: Math.random() * canvas.width,
+    y: Math.random() * canvas.height,
+    r: Math.random() * 2 + 0.5,
+    dx: (Math.random() - 0.5) * 0.4,
+    dy: (Math.random() - 0.5) * 0.4,
+    opacity: Math.random() * 0.5 + 0.1,
+    color: ['#7c3aed','#06b6d4','#f59e0b','#10b981','#ec4899'][Math.floor(Math.random() * 5)]
+  }));
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.globalAlpha = p.opacity;
+      ctx.fill();
+      p.x += p.dx; p.y += p.dy;
+      if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  window.addEventListener('resize', () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  });
+}
+
+// ============================================================
+// CONFETTI
+// ============================================================
+
+function launchConfetti() {
+  const container = document.createElement('div');
+  container.className = 'confetti';
+  document.body.appendChild(container);
+
+  const colors = ['#7c3aed','#06b6d4','#f59e0b','#10b981','#ef4444','#ec4899'];
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('div');
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const size = Math.random() * 10 + 6;
+    piece.style.cssText = `
+      position: absolute;
+      width: ${size}px; height: ${size}px;
+      background: ${color};
+      left: ${Math.random() * 100}%;
+      top: -20px;
+      border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+      animation: confettiFall ${Math.random() * 2 + 2}s linear ${Math.random() * 2}s forwards;
+      transform: rotate(${Math.random() * 360}deg);
+    `;
+    container.appendChild(piece);
+  }
+
+  const style = document.createElement('style');
+  style.textContent = `@keyframes confettiFall {
+    from { transform: translateY(0) rotate(0deg); opacity: 1; }
+    to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }`;
+  document.head.appendChild(style);
+  setTimeout(() => container.remove(), 5000);
+}
+
+// ============================================================
+// TOAST NOTIFICATIONS
+// ============================================================
+
+function showToast(icon, title, msg, type = 'info') {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+
+  const colors = { success: '#22c55e', xp: '#7c3aed', coin: '#f59e0b', quest: '#06b6d4', badge: '#ec4899', warn: '#f97316', info: '#64748b' };
+  const progress = document.createElement('div');
+  progress.className = 'toast-progress';
+  progress.style.background = colors[type] || colors.info;
+
+  toast.innerHTML = `
+    <span class="toast-icon">${icon}</span>
+    <div class="toast-text">
+      <div class="toast-title">${title}</div>
+      <div class="toast-msg">${msg}</div>
+    </div>
+    <span class="toast-close" onclick="this.parentElement.remove()">✕</span>
+  `;
+  toast.appendChild(progress);
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3500);
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const el = document.getElementById(`page-${page}`);
+  const nav = document.getElementById(`nav-${page}`);
+  if (el) el.classList.add('active');
+  if (nav) nav.classList.add('active');
+
+  // Close mobile menu
+  document.getElementById('sidebar').classList.remove('open');
+
+  renderPage(page);
+}
+
+function renderPage(page) {
+  switch(page) {
+    case 'dashboard': renderDashboard(); break;
+    case 'tracker': renderTracker(); break;
+    case 'quests': renderQuests(); break;
+    case 'map': renderMap(); break;
+    case 'bossbattle': renderBossBattle(); break;
+    case 'challenges': renderChallenges(); break;
+    case 'leaderboard': renderLeaderboard(); break;
+    case 'badges': renderBadges(); break;
+    case 'analytics': renderAnalytics(); break;
+    case 'insights': renderInsights(); break;
+    case 'fortune': renderFortune(); break;
+    case 'shop': renderShop(); break;
+    case 'profile': renderProfile(); break;
+    case 'certificates': renderCertificates(); break;
+  }
+}
+
+// ============================================================
+// UI RENDERING
+// ============================================================
+
+function updateSidebarPlayer() {
+  const level = getLevel(state.totalXP);
+  const pct = getXPProgress(state.totalXP);
+  const toNext = getXPToNext(state.totalXP);
+
+  document.getElementById('sidebarAvatar').textContent = state.avatar;
+  document.getElementById('sidebarName').textContent = state.name;
+  document.getElementById('sidebarRank').textContent = `${level.emoji} ${level.name}`;
+  document.getElementById('sidebarXpFill').style.width = pct + '%';
+  document.getElementById('sidebarXpText').textContent = state.totalXP.toLocaleString() + ' XP';
+  document.getElementById('sidebarXpNext').textContent = toNext > 0 ? `Next: ${toNext} XP` : 'MAX LEVEL';
+  document.getElementById('sidebarCoins').textContent = state.coins.toLocaleString();
+}
+
+function renderDashboard() {
+  calcHealthScore();
+  const score = state.healthScore;
+  const grade = getHealthGrade(score);
+
+  // Health score ring
+  const circumference = 2 * Math.PI * 80;
+  const offset = circumference - (score / 100) * circumference;
+  const ring = document.getElementById('healthScoreRing');
+  if (ring) {
+    ring.style.strokeDashoffset = offset;
+    ring.setAttribute('stroke', grade.color);
+  }
+  document.getElementById('healthScoreNum').textContent = score;
+  document.getElementById('dashHealthScore').textContent = score;
+  document.getElementById('dashStreak').textContent = state.streak;
+  document.getElementById('dashStreakLabel').textContent = `${state.streak} Day Streak`;
+
+  // Grade chip
+  const gradeEl = document.getElementById('healthScoreGrade');
+  if (gradeEl) { gradeEl.textContent = grade.label; gradeEl.style.color = grade.color; }
+
+  // Greeting
+  const h = new Date().getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const el = document.getElementById('dashGreeting');
+  if (el) el.textContent = `${greet}, ${state.name}! Ready to level up? 🌟`;
+
+  // Fortune
+  const f = FORTUNES[new Date().getDate() % FORTUNES.length];
+  const fEl = document.getElementById('dashFortune');
+  if (fEl) fEl.textContent = f;
+
+  // Stat cards
+  const statsData = [
+    { icon: '💧', value: `${state.waterToday}/8`, label: 'Water (glasses)', pct: (state.waterToday/8)*100, color: '#06b6d4' },
+    { icon: '🔥', value: state.caloriesToday.toLocaleString(), label: 'Calories Today', pct: (state.caloriesToday/state.calorieGoal)*100, color: '#f59e0b' },
+    { icon: '🏃', value: `${state.totalExercise}m`, label: 'Exercise (min)', pct: (state.totalExercise/30)*100, color: '#10b981' },
+    { icon: '😴', value: `${state.sleepHours.toFixed(1)}h`, label: 'Sleep', pct: (state.sleepHours/8)*100, color: '#8b5cf6' },
+  ];
+  const grid = document.getElementById('statCardsGrid');
+  if (grid) {
+    grid.innerHTML = statsData.map(s => `
+      <div class="stat-card">
+        <span class="stat-icon">${s.icon}</span>
+        <div class="stat-value" style="color:${s.color}">${s.value}</div>
+        <div class="stat-label">${s.label}</div>
+        <div class="stat-progress"><div class="stat-progress-fill" style="width:${Math.min(100,s.pct)}%;background:${s.color};"></div></div>
+      </div>
+    `).join('');
+  }
+
+  // Progress rings
+  const rings = [
+    { label: 'Water', val: state.waterToday, max: 8, color: '#06b6d4' },
+    { label: 'Calories', val: state.caloriesToday, max: state.calorieGoal, color: '#f59e0b' },
+    { label: 'Exercise', val: state.totalExercise, max: 60, color: '#10b981' },
+    { label: 'Sleep', val: state.sleepHours, max: 8, color: '#8b5cf6' },
+    { label: 'Fruit/Veg', val: state.fruitVegToday, max: 5, color: '#22c55e' },
+    { label: 'Mood', val: state.moodToday, max: 5, color: '#ec4899' },
+  ];
+  const ringsContainer = document.getElementById('progressRings');
+  if (ringsContainer) {
+    ringsContainer.innerHTML = rings.map(r => {
+      const pct = Math.min(1, r.val / r.max);
+      const c = 2 * Math.PI * 36;
+      const off = c - pct * c;
+      const display = typeof r.val === 'number' && r.val % 1 !== 0 ? r.val.toFixed(1) : r.val;
+      return `
+        <div class="ring-container" style="min-width:90px;">
+          <svg width="90" height="90" class="progress-ring">
+            <circle class="ring-track" cx="45" cy="45" r="36" stroke-width="8"/>
+            <circle class="ring-fill" cx="45" cy="45" r="36" stroke-width="8"
+              stroke="${r.color}" stroke-dasharray="${c.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/>
+          </svg>
+          <div style="position:absolute; font-family:'Orbitron',monospace; font-size:13px; font-weight:700; color:${r.color}">${display}</div>
+          <div class="ring-label">${r.label}</div>
+        </div>
+      `;
+    }).join('');
+    // Fix position of text inside rings
+    ringsContainer.querySelectorAll('.ring-container').forEach(rc => {
+      rc.style.position = 'relative';
+      const txt = rc.querySelector('div[style*="position:absolute"]');
+      if (txt) { txt.style.top = '37px'; txt.style.left = '50%'; txt.style.transform = 'translateX(-50%)'; txt.style.textAlign = 'center'; }
+    });
+  }
+
+  // Quests preview (3)
+  const dashQEl = document.getElementById('dashQuests');
+  if (dashQEl) {
+    const preview = QUESTS_DEF.slice(0, 3);
+    dashQEl.innerHTML = preview.map(q => {
+      const done = state.questsCompleted.includes(q.id);
+      const prog = q.progress(state);
+      const pct = (prog / q.max) * 100;
+      return `
+        <div class="quest-card ${done ? 'completed' : ''}" style="background:${q.bg};">
+          <div class="quest-icon" style="background:rgba(255,255,255,0.1)">${q.emoji}</div>
+          <div class="quest-info">
+            <div class="quest-name">${q.name}</div>
+            <div class="quest-desc">${q.desc}</div>
+            <div class="quest-progress-bar"><div class="quest-progress-fill" style="width:${Math.min(100,pct)}%;background:var(--grad1);"></div></div>
+            <div class="quest-meta">
+              <span class="quest-xp">+${q.xp} XP</span>
+              <span class="quest-coin">🪙 ${q.coins}</span>
+              <span style="font-size:11px;color:var(--text3)">${prog}/${q.max}</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function renderTracker() {
+  // Meal log
+  const mealLogEl = document.getElementById('mealLog');
+  if (mealLogEl) {
+    if (!state.mealsToday.length) {
+      mealLogEl.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3)">No meals logged yet. Add your first meal! 🍽️</div>';
+    } else {
+      mealLogEl.innerHTML = state.mealsToday.map((m, i) => `
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--border);">
+          <span style="font-size:20px">${m.type==='breakfast'?'🌅':m.type==='lunch'?'☀️':m.type==='dinner'?'🌙':'🍎'}</span>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:600">${m.name}</div>
+            <div style="font-size:11px;color:var(--text3)">${m.cals} kcal • ${m.time}</div>
+          </div>
+          <button onclick="deleteMeal(${i})" style="background:none;border:none;color:var(--danger);cursor:pointer;font-size:16px;">🗑</button>
+        </div>
+      `).join('');
+    }
+  }
+
+  // Nutrition stats
+  document.getElementById('calDisplay').textContent = state.caloriesToday;
+  document.getElementById('calGoalDisplay').textContent = state.calorieGoal;
+  document.getElementById('proteinDisplay').textContent = state.proteinToday + 'g';
+  document.getElementById('carbsDisplay').textContent = state.carbsToday + 'g';
+  document.getElementById('fatDisplay').textContent = state.fatToday + 'g';
+  document.getElementById('fruitVegDisplay').textContent = state.fruitVegToday;
+  const calPct = Math.min(100, (state.caloriesToday / state.calorieGoal) * 100);
+  document.getElementById('calBar').style.width = calPct + '%';
+
+  // Water
+  renderWaterDrops();
+  document.getElementById('waterDisplay').textContent = state.waterToday;
+  const wPct = (state.waterToday / 8) * 100;
+  document.getElementById('waterBar').style.width = Math.min(100, wPct) + '%';
+  document.getElementById('waterPercent').textContent = Math.round(wPct) + '% of daily goal';
+
+  // Exercise log
+  const exLogEl = document.getElementById('exerciseLog');
+  if (exLogEl) {
+    if (!state.exerciseLog.length) {
+      exLogEl.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3)">No exercise logged yet. Get moving! 🏃</div>';
+    } else {
+      exLogEl.innerHTML = state.exerciseLog.map(e => `
+        <div style="display:flex;align-items:center;gap:10px;padding:10px;border-bottom:1px solid var(--border);">
+          <span style="font-size:20px">${e.emoji}</span>
+          <div style="flex:1">
+            <div style="font-size:13px;font-weight:600">${e.type.charAt(0).toUpperCase() + e.type.slice(1)}</div>
+            <div style="font-size:11px;color:var(--text3)">${e.duration}min • ${e.intensity} intensity • ~${e.cals} kcal burned</div>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+  document.getElementById('calBurnedDisplay').textContent = state.calBurned;
+  document.getElementById('stepsDisplay').textContent = (state.stepsToday || 0).toLocaleString();
+  document.getElementById('stepCountInput').value = state.stepsToday || 0;
+
+  // Sleep
+  updateSleepDisplay();
+
+  // Wellness
+  const energySlider = document.getElementById('energySlider');
+  if (energySlider) energySlider.value = state.energyToday;
+  document.getElementById('energyVal').textContent = state.energyToday;
+
+  // Restore mood selection
+  if (state.moodToday > 0) {
+    document.querySelectorAll('#moodSelector .mood-btn').forEach(b => b.classList.remove('selected'));
+    document.querySelector(`#moodSelector [data-mood="${state.moodToday}"]`)?.classList.add('selected');
+  }
+}
+
+function renderWaterDrops() {
+  const container = document.getElementById('waterDrops');
+  if (!container) return;
+  container.innerHTML = '';
+  for (let i = 1; i <= 8; i++) {
+    const drop = document.createElement('div');
+    drop.className = 'water-drop' + (i <= state.waterToday ? ' filled' : '');
+    drop.textContent = '💧';
+    drop.onclick = () => { state.waterToday = i; afterLog(); };
+    container.appendChild(drop);
+  }
+}
+
+function deleteMeal(idx) {
+  const meal = state.mealsToday[idx];
+  state.caloriesToday -= meal.cals;
+  state.proteinToday -= meal.protein;
+  state.carbsToday -= meal.carbs;
+  state.fatToday -= meal.fat;
+  state.fruitVegToday -= meal.fv;
+  state.mealsLogged--;
+  state.mealsToday.splice(idx, 1);
+  afterLog();
+}
+
+function renderQuests() {
+  const list = document.getElementById('questsList');
+  const counter = document.getElementById('questsCompleted');
+  const done = state.questsCompleted.length;
+  if (counter) counter.textContent = `${done} / ${QUESTS_DEF.length} Complete`;
+
+  if (list) {
+    list.innerHTML = QUESTS_DEF.map(q => {
+      const isDone = state.questsCompleted.includes(q.id);
+      const prog = q.progress(state);
+      const pct = (prog / q.max) * 100;
+      return `
+        <div class="quest-card ${isDone ? 'completed' : ''}" style="background:${q.bg};">
+          <div class="quest-icon" style="background:rgba(255,255,255,0.1)">${q.emoji}</div>
+          <div class="quest-info">
+            <div class="quest-name">${q.name}</div>
+            <div class="quest-desc">${q.desc}</div>
+            <div class="quest-progress-bar"><div class="quest-progress-fill" style="width:${Math.min(100,pct)}%;background:var(--grad1);"></div></div>
+            <div class="quest-meta">
+              <span class="quest-xp">+${q.xp} XP</span>
+              <span class="quest-coin">🪙 ${q.coins}</span>
+              <span style="font-size:11px;color:var(--text3)">${typeof prog === 'number' && prog % 1 !== 0 ? prog.toFixed(1) : prog}/${q.max}</span>
+              ${isDone ? '<span class="chip green">Done ✓</span>' : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+}
+
+function renderMap() {
+  const grid = document.getElementById('mapGrid');
+  if (!grid) return;
+  grid.innerHTML = MAP_ZONES.map(zone => {
+    const unlocked = state.totalXP >= zone.unlockXP;
+    return `
+      <div class="map-zone ${unlocked ? 'unlocked' : 'locked'}"
+        style="background:${zone.bg}; border-color:${unlocked ? zone.border : 'transparent'};"
+        onclick="${unlocked ? `showZoneDetail('${zone.id}')` : 'showToast(\"🔒\",\"Zone Locked\",\"Earn more XP to unlock!\",\"warn\")'}">
+        <span class="map-zone-icon">${zone.emoji}</span>
+        <div class="map-zone-name">${zone.name}</div>
+        <div class="map-zone-desc">${zone.desc}</div>
+        <span class="map-zone-badge" style="background:${unlocked ? zone.border : 'var(--surface3)'};color:${unlocked ? 'white' : 'var(--text3)'}">
+          ${unlocked ? '✅ Unlocked' : `🔒 ${zone.unlockXP} XP`}
+        </span>
+      </div>
+    `;
+  }).join('');
+}
+
+function showZoneDetail(id) {
+  const zone = MAP_ZONES.find(z => z.id === id);
+  if (!zone) return;
+  showToast(zone.emoji, zone.name, zone.desc + ' Zone activated!', 'success');
+}
+
+function renderBossBattle() {
+  const boss = getCurrentBoss();
+  const hp = getBossHP();
+  const week = Math.ceil((new Date().getDate()) / 7);
+  document.getElementById('bossWeekChip').textContent = `Week ${week} Battle`;
+
+  const bossCard = document.getElementById('bossCardContainer');
+  if (bossCard) {
+    bossCard.innerHTML = `
+      <div class="boss-card">
+        <span class="boss-emoji">${boss.emoji}</span>
+        <div class="boss-name">${boss.name}</div>
+        <div style="font-size:13px;color:var(--text2);margin-bottom:12px">${boss.desc}</div>
+        <div class="boss-hp-bar">
+          <div class="boss-hp-fill" style="width:${hp}%"></div>
+          <div class="boss-hp-text">${hp}/100 HP</div>
+        </div>
+        <div style="margin-top:12px;font-size:12px;color:var(--text3)">Weakness: ${boss.weakness.toUpperCase()}</div>
+      </div>
+    `;
+  }
+
+  const attacks = document.getElementById('bossAttacks');
+  if (attacks) {
+    const moves = [
+      { label: '🥗 Eat Healthy Meal', action: 'logMealBoss()', color: '#10b981' },
+      { label: '🏃 Do Exercise', action: 'openModal(\'exerciseModal\')', color: '#06b6d4' },
+      { label: '💧 Drink Water', action: 'logWater()', color: '#0ea5e9' },
+      { label: '😴 Log Sleep', action: 'openModal(\'sleepModal\')', color: '#8b5cf6' },
+    ];
+    attacks.innerHTML = moves.map(m => `
+      <button class="btn btn-secondary btn-full mb-2" style="border-color:${m.color}40;" onclick="${m.action}">
+        ${m.label}
+      </button>
+    `).join('');
+  }
+
+  document.getElementById('playerPower').textContent = state.healthScore;
+}
+
+function logMealBoss() {
+  openModal('trackerModal');
+}
+
+function renderChallenges() {
+  const grid = document.getElementById('challengeGrid');
+  if (grid) {
+    grid.innerHTML = CHALLENGES_DEF.map(c => {
+      const active = state.activeChallenges.find(ac => ac.id === c.id);
+      return `
+        <div class="challenge-card" style="background:${c.color}20;border-color:transparent;">
+          <div style="font-size:40px;margin-bottom:8px">${c.emoji}</div>
+          <div class="challenge-duration" style="background:${c.color};-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${c.days}</div>
+          <div style="font-size:11px;color:var(--text3);font-weight:600;text-transform:uppercase;margin-bottom:8px;">Days</div>
+          <div class="challenge-title">${c.title}</div>
+          <div class="challenge-desc">${c.desc}</div>
+          <div class="challenge-reward" style="background:${c.color}20;color:var(--accent)">⚡ ${c.xp} XP • 🪙 ${c.coins}</div>
+          ${active ? 
+            `<div class="chip green" style="margin-top:12px">✅ Active (Day ${active.day}/${c.days})</div>` :
+            `<button class="btn btn-primary btn-full" style="margin-top:12px;background:${c.color}" onclick="joinChallenge('${c.id}')">Join Challenge</button>`
+          }
+        </div>
+      `;
+    }).join('');
+  }
+
+  const active = document.getElementById('activeChallenges');
+  if (active) {
+    if (!state.activeChallenges.length) {
+      active.innerHTML = '<div style="color:var(--text3);padding:20px;text-align:center">No active challenges. Join one above! 🎯</div>';
+    } else {
+      active.innerHTML = state.activeChallenges.map(ac => {
+        const def = CHALLENGES_DEF.find(c => c.id === ac.id);
+        if (!def) return '';
+        const pct = (ac.day / def.days) * 100;
+        return `
+          <div class="glass-card mb-3" style="background:${def.color}10;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+              <div style="font-size:16px;font-weight:700">${def.emoji} ${def.title}</div>
+              <div class="chip">${ac.day}/${def.days} days</div>
+            </div>
+            <div class="stat-progress" style="height:10px">
+              <div class="stat-progress-fill" style="width:${pct}%;background:${def.color}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+}
+
+function joinChallenge(id) {
+  if (state.activeChallenges.find(c => c.id === id)) {
+    showToast('⚠️', 'Already Active', 'You are already in this challenge!', 'warn');
+    return;
+  }
+  state.activeChallenges.push({ id, day: 1, startDate: getTodayKey() });
+  saveState();
+  const def = CHALLENGES_DEF.find(c => c.id === id);
+  showToast(def.emoji, 'Challenge Started!', `${def.title} - Good luck!`, 'success');
+  renderChallenges();
+}
+
+function renderLeaderboard() {
+  const competitors = [
+    { name: 'ZenDragon99', emoji: '🐉', level: 'Master', score: 9850, avatar: '🐉' },
+    { name: 'IronViper', emoji: '🐍', level: 'Champion', score: 8200, avatar: '🐍' },
+    { name: 'LunaFitness', emoji: '🌙', level: 'Champion', score: 7100, avatar: '🌙' },
+    { name: 'FitPhoenix', emoji: '🔥', level: 'Warrior', score: 5400, avatar: '🔥' },
+    { name: 'StormBreaker', emoji: '⚡', level: 'Warrior', score: 4800, avatar: '⚡' },
+    { name: 'AquaHero', emoji: '💧', level: 'Explorer', score: 3200, avatar: '💧' },
+    { name: 'YogaMaster', emoji: '🧘', level: 'Explorer', score: 2800, avatar: '🧘' },
+    { name: 'GreenWarrior', emoji: '🌿', level: 'Explorer', score: 2100, avatar: '🌿' },
+    { name: 'NightRunner', emoji: '🌌', level: 'Beginner', score: 1500, avatar: '🌌' },
+  ];
+
+  // Insert player
+  const playerEntry = { name: state.name + ' (You)', emoji: state.avatar, level: getLevel(state.totalXP).name, score: state.totalXP, isYou: true };
+  const allEntries = [...competitors, playerEntry].sort((a,b) => b.score - a.score);
+
+  const rankColors = ['gold','silver','bronze'];
+
+  ['weekly','monthly','alltime'].forEach(tab => {
+    const el = document.getElementById(`${tab}Leaderboard`);
+    if (el) {
+      el.innerHTML = allEntries.map((e, i) => `
+        <div class="leaderboard-item ${e.isYou ? 'you' : ''}">
+          <div class="lb-rank ${rankColors[i] || ''}">${i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : i+1}</div>
+          <div class="lb-avatar" style="background:var(--surface2)">${e.avatar || e.emoji}</div>
+          <div class="lb-info">
+            <div class="lb-name">${e.name}</div>
+            <div class="lb-level">${e.level}</div>
+          </div>
+          <div class="lb-score">${e.score.toLocaleString()}</div>
+        </div>
+      `).join('');
+    }
+  });
+}
+
+function renderBadges() {
+  const earned = state.earnedBadges;
+  const allBadges = BADGES_DEF;
+  const secret = allBadges.filter(b => b.secret);
+  const nonSecret = allBadges.filter(b => !b.secret);
+
+  document.getElementById('badgeCount').textContent = `${earned.length} of ${allBadges.length} badges earned`;
+
+  function renderBadgeGrid(badges) {
+    return badges.map(b => {
+      const isEarned = earned.includes(b.id);
+      return `
+        <div class="badge-item ${isEarned ? 'earned' : 'locked'}" onclick="showBadgeDetail('${b.id}')">
+          ${isEarned ? '<span class="badge-earned-tag">Earned</span>' : ''}
+          <span class="badge-emoji">${isEarned ? b.emoji : '🔒'}</span>
+          <div class="badge-name">${b.secret && !isEarned ? '???' : b.name}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('badgesAll').innerHTML = renderBadgeGrid(allBadges);
+  document.getElementById('badgesEarned').innerHTML = renderBadgeGrid(allBadges.filter(b => earned.includes(b.id))) || '<div style="color:var(--text3);padding:20px;text-align:center">No badges earned yet. Start your journey!</div>';
+  document.getElementById('badgesLocked').innerHTML = renderBadgeGrid(allBadges.filter(b => !earned.includes(b.id) && !b.secret));
+  document.getElementById('badgesSecret').innerHTML = renderBadgeGrid(secret);
+}
+
+function showBadgeDetail(id) {
+  const badge = BADGES_DEF.find(b => b.id === id);
+  if (!badge) return;
+  const earned = state.earnedBadges.includes(id);
+  document.getElementById('badgeModalTitle').textContent = badge.name;
+  document.getElementById('badgeModalBody').innerHTML = `
+    <div style="text-align:center;padding:20px 0">
+      <div style="font-size:64px;margin-bottom:12px">${earned ? badge.emoji : '🔒'}</div>
+      <div style="font-size:18px;font-weight:700;margin-bottom:8px">${badge.name}</div>
+      <div style="color:var(--text2);margin-bottom:16px">${badge.desc}</div>
+      <div class="chip ${earned ? 'green' : ''}">${earned ? '✅ Earned!' : '🔒 Not yet earned'}</div>
+      ${badge.secret ? '<div class="chip purple" style="margin-top:8px">🤫 Secret Achievement</div>' : ''}
+    </div>
+  `;
+  openModal('badgeModal');
+}
+
+function renderAnalytics() {
+  // Overview cards
+  const overview = [
+    { title: 'Total XP Earned', value: state.totalXP.toLocaleString(), icon: '⚡', color: '#7c3aed' },
+    { title: 'Current Level', value: getLevel(state.totalXP).name, icon: '🏆', color: '#f59e0b' },
+    { title: 'Health Coins', value: state.coins, icon: '🪙', color: '#f59e0b' },
+    { title: 'Best Streak', value: `${state.streak} Days`, icon: '🔥', color: '#ef4444' },
+    { title: 'Badges Earned', value: state.earnedBadges.length, icon: '🎖️', color: '#ec4899' },
+    { title: 'Bosses Defeated', value: state.bossesDefeated, icon: '🗡️', color: '#dc2626' },
+    { title: 'Quests Done', value: state.totalQuestsCompleted, icon: '⚔️', color: '#06b6d4' },
+    { title: 'Today\'s Score', value: state.healthScore + '/100', icon: '❤️', color: '#ef4444' },
+  ];
+  const overviewEl = document.getElementById('analyticsOverview');
+  if (overviewEl) {
+    overviewEl.innerHTML = overview.map(o => `
+      <div class="glass-card" style="text-align:center">
+        <div style="font-size:36px;margin-bottom:8px">${o.icon}</div>
+        <div style="font-size:28px;font-weight:900;font-family:'Orbitron',monospace;color:${o.color}">${o.value}</div>
+        <div style="font-size:12px;color:var(--text2);margin-top:4px">${o.title}</div>
+      </div>
+    `).join('');
+  }
+
+  // Personal records
+  const records = [
+    { icon: '🔥', label: 'Best Streak', value: state.streak + ' days' },
+    { icon: '💧', label: 'Water Today', value: state.waterToday + ' glasses' },
+    { icon: '🔥', label: 'Calories Today', value: state.caloriesToday + ' kcal' },
+    { icon: '🏃', label: 'Exercise Today', value: state.totalExercise + ' min' },
+    { icon: '😴', label: 'Sleep Last Night', value: state.sleepHours.toFixed(1) + 'h' },
+    { icon: '❤️', label: 'Health Score', value: state.healthScore + '/100' },
+    { icon: '⚡', label: 'Total XP', value: state.totalXP.toLocaleString() },
+    { icon: '🎖️', label: 'Badges Collected', value: state.earnedBadges.length + '/' + BADGES_DEF.length },
+  ];
+  const recEl = document.getElementById('personalRecords');
+  if (recEl) {
+    recEl.innerHTML = records.map(r => `
+      <div class="record-item">
+        <span class="record-icon">${r.icon}</span>
+        <span class="record-label">${r.label}</span>
+        <span class="record-value">${r.value}</span>
+      </div>
+    `).join('');
+  }
+
+  // Weekly chart
+  drawWeeklyChart();
+}
+
+function drawWeeklyChart() {
+  const canvas = document.getElementById('weeklyChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const w = canvas.offsetWidth || 400;
+  const h = 200;
+  canvas.width = w; canvas.height = h;
+
+  const scores = [...state.weeklyScores, state.healthScore];
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun','Today'];
+  const maxScore = 100;
+  const padding = 40;
+
+  ctx.clearRect(0, 0, w, h);
+
+  // Grid lines
+  ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const y = padding + (h - 2 * padding) * i / 5;
+    ctx.beginPath();
+    ctx.moveTo(padding, y);
+    ctx.lineTo(w - padding, y);
+    ctx.stroke();
+  }
+
+  // Line
+  const step = (w - 2 * padding) / (scores.length - 1);
+  const gradient = ctx.createLinearGradient(0, 0, w, 0);
+  gradient.addColorStop(0, '#7c3aed');
+  gradient.addColorStop(1, '#06b6d4');
+
+  ctx.beginPath();
+  scores.forEach((s, i) => {
+    const x = padding + i * step;
+    const y = h - padding - (s / maxScore) * (h - 2 * padding);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.strokeStyle = gradient;
+  ctx.lineWidth = 3;
+  ctx.lineJoin = 'round';
+  ctx.stroke();
+
+  // Fill under line
+  ctx.beginPath();
+  scores.forEach((s, i) => {
+    const x = padding + i * step;
+    const y = h - padding - (s / maxScore) * (h - 2 * padding);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.lineTo(padding + (scores.length - 1) * step, h - padding);
+  ctx.lineTo(padding, h - padding);
+  ctx.closePath();
+  const fillGrad = ctx.createLinearGradient(0, 0, 0, h);
+  fillGrad.addColorStop(0, 'rgba(124,58,237,0.3)');
+  fillGrad.addColorStop(1, 'rgba(124,58,237,0)');
+  ctx.fillStyle = fillGrad;
+  ctx.fill();
+
+  // Dots
+  scores.forEach((s, i) => {
+    const x = padding + i * step;
+    const y = h - padding - (s / maxScore) * (h - 2 * padding);
+    ctx.beginPath();
+    ctx.arc(x, y, 5, 0, Math.PI * 2);
+    ctx.fillStyle = '#7c3aed';
+    ctx.fill();
+    ctx.strokeStyle = 'white';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // Label
+    ctx.fillStyle = 'rgba(255,255,255,0.7)';
+    ctx.font = '10px Outfit';
+    ctx.textAlign = 'center';
+    ctx.fillText(days[i] || '', x, h - 5);
+    ctx.fillText(s, x, y - 10);
+  });
+}
+
+function calcHealthAge() {
+  const chronoAge = parseInt(document.getElementById('chronoAge').value);
+  if (!chronoAge || chronoAge < 10) { showToast('⚠️', 'Enter Age', 'Please enter your chronological age', 'warn'); return; }
+
+  let modifier = 0;
+  if (state.streak >= 7) modifier -= 2;
+  if (state.streak >= 30) modifier -= 3;
+  if (state.totalExercise >= 30) modifier -= 1;
+  if (state.waterToday >= 8) modifier -= 1;
+  if (state.sleepHours >= 7) modifier -= 1;
+  if (state.moodToday >= 4) modifier -= 0.5;
+  if (state.fruitVegToday >= 3) modifier -= 1;
+  if (state.healthScore >= 80) modifier -= 2;
+  if (state.caloriesToday > state.calorieGoal * 1.3) modifier += 1;
+  if (state.screenTime > 6) modifier += 1;
+  if (state.sleepHours < 6 && state.sleepHours > 0) modifier += 2;
+
+  const healthAge = Math.max(18, Math.round(chronoAge + modifier));
+  document.getElementById('healthAgeNum').textContent = healthAge;
+
+  const diff = chronoAge - healthAge;
+  const compareEl = document.getElementById('healthAgeCompare');
+  if (diff > 0) {
+    compareEl.innerHTML = `<span style="color:var(--success)">🎉 You're ${diff} year(s) younger than your actual age!</span>`;
+  } else if (diff < 0) {
+    compareEl.innerHTML = `<span style="color:var(--danger)">⚠️ Your health age is ${Math.abs(diff)} year(s) older than you. Let's fix that!</span>`;
+  } else {
+    compareEl.innerHTML = `<span style="color:var(--secondary)">😊 Your health age matches your actual age. Keep improving!</span>`;
+  }
+
+  const tipsEl = document.getElementById('healthAgeTips');
+  if (tipsEl) {
+    const tips = [];
+    if (state.waterToday < 8) tips.push('💧 Drink more water to reduce biological age');
+    if (state.totalExercise < 30) tips.push('🏃 Exercise 30+ min/day to stay younger');
+    if (state.sleepHours < 7) tips.push('😴 Sleep 7-9 hours to reverse aging markers');
+    if (state.fruitVegToday < 3) tips.push('🥦 More fruits & veggies reduce cellular aging');
+    if (!tips.length) tips.push('🌟 You\'re doing amazing! Keep up the great work!');
+    tipsEl.innerHTML = tips.map(t => `<div class="suggestion-card tip"><div class="suggestion-body">${t}</div></div>`).join('');
+  }
+
+  document.getElementById('healthAgeResult').style.display = 'block';
+}
+
+function generateInsights() {
+  renderInsights();
+  showToast('💡', 'Refreshed!', 'New insights generated for you', 'success');
+}
+
+function renderInsights() {
+  // Nutrition insights
+  const nEl = document.getElementById('nutritionInsights');
+  if (nEl) {
+    const insights = [];
+    if (state.fruitVegToday < 3) insights.push({ type: 'warning', icon: '🥦', title: 'More Greens Needed', body: `You've had ${state.fruitVegToday} fruit/veg servings today. Aim for 5+ servings to reduce cancer risk by 20%.` });
+    if (state.proteinToday < 50) insights.push({ type: 'tip', icon: '🥩', title: 'Protein Boost Needed', body: `Your protein intake is low (${state.proteinToday}g). Aim for 0.8g per kg of body weight. Try eggs, chicken, or legumes.` });
+    if (state.carbsToday > 300) insights.push({ type: 'warning', icon: '🍞', title: 'High Carb Day', body: `You\'ve consumed ${state.carbsToday}g carbs. Opt for whole grains and fiber-rich foods to stabilize blood sugar.` });
+    if (!insights.length) insights.push({ type: 'nutrition', icon: '✅', title: 'Great Nutrition Day!', body: 'Your nutritional intake looks balanced today. Keep up the excellent work!' });
+    insights.push({ type: 'tip', icon: '🍳', title: 'Meal Timing Tip', body: 'Eating your largest meal at midday and a lighter dinner can boost metabolism and improve sleep quality.' });
+    insights.push({ type: 'nutrition', icon: '🌈', title: 'Eat the Rainbow', body: 'Aim for 5 different colored fruits/veggies daily. Each color provides unique phytonutrients.' });
+    nEl.innerHTML = insights.map(i => `
+      <div class="suggestion-card ${i.type}">
+        <div class="suggestion-icon">${i.icon}</div>
+        <div class="suggestion-title">${i.title}</div>
+        <div class="suggestion-body">${i.body}</div>
+      </div>
+    `).join('');
+  }
+
+  // Fitness insights
+  const fEl = document.getElementById('fitnessInsights');
+  if (fEl) {
+    const workouts = [
+      { icon: '🏃', title: 'HIIT Workout (20 min)', body: '4 rounds: 40s work / 20s rest. Exercises: burpees, mountain climbers, jump squats, high knees. Burns 250-350 kcal.' },
+      { icon: '🧘', title: 'Morning Yoga Flow (15 min)', body: 'Sun salutation x3, warrior poses, downward dog, child\'s pose. Reduces stress hormones by 30%.' },
+      { icon: '🏋️', title: 'Strength Circuit (30 min)', body: '3 sets of: 12 push-ups, 15 squats, 10 lunges, 20 crunches, 30s plank. Rest 60s between sets.' },
+      { icon: '🚶', title: 'Power Walk (45 min)', body: 'Walk at 5-6 km/h, pump your arms. Burns 200-250 kcal and improves cardiovascular health significantly.' },
+    ];
+    fEl.innerHTML = workouts.map(w => `
+      <div class="suggestion-card tip">
+        <div class="suggestion-icon">${w.icon}</div>
+        <div class="suggestion-title">${w.title}</div>
+        <div class="suggestion-body">${w.body}</div>
+      </div>
+    `).join('');
+  }
+
+  // Sleep insights
+  const sEl = document.getElementById('sleepInsights');
+  if (sEl) {
+    const tips = [];
+    if (state.sleepHours > 0 && state.sleepHours < 7) {
+      tips.push({ icon: '⚠️', title: 'Sleep Deficit Detected', body: `You only got ${state.sleepHours.toFixed(1)}h of sleep. Chronic sleep deprivation raises risk of obesity, diabetes, and heart disease.` });
+    }
+    tips.push({ icon: '🌙', title: 'Optimize Bedtime Routine', body: 'Avoid screens 1 hour before bed. Read, meditate, or take a warm bath to signal sleep to your brain.' });
+    tips.push({ icon: '🌡️', title: 'Room Temperature Matters', body: 'Keep your bedroom at 18-21°C (65-70°F). Cool environments improve deep sleep quality dramatically.' });
+    tips.push({ icon: '☕', title: 'Caffeine Cutoff', body: 'Stop caffeine intake by 2 PM. Caffeine has a half-life of 5-7 hours and disrupts melatonin production.' });
+    tips.push({ icon: '🌅', title: 'Morning Light Therapy', body: 'Get 10 minutes of morning sunlight within 1 hour of waking. This resets your circadian rhythm for better sleep tonight.' });
+    sEl.innerHTML = tips.map(t => `
+      <div class="suggestion-card">
+        <div class="suggestion-icon">${t.icon}</div>
+        <div class="suggestion-title">${t.title}</div>
+        <div class="suggestion-body">${t.body}</div>
+      </div>
+    `).join('');
+  }
+
+  // Affirmations
+  const aEl = document.getElementById('affirmationsList');
+  if (aEl) {
+    aEl.innerHTML = AFFIRMATIONS.map(a => `
+      <div class="fortune-card" style="padding:20px;margin-bottom:12px;text-align:left">
+        <div class="fortune-text" style="font-size:15px">${a}</div>
+      </div>
+    `).join('');
+  }
+}
+
+function renderFortune() {
+  const idx = (new Date().getDate() + new Date().getMonth()) % FORTUNES.length;
+  document.getElementById('fortuneText').textContent = FORTUNES[idx];
+  document.getElementById('affirmationText').textContent = AFFIRMATIONS[new Date().getDate() % AFFIRMATIONS.length];
+  document.getElementById('healthTipText').textContent = HEALTH_TIPS[new Date().getDate() % HEALTH_TIPS.length];
+}
+
+function newFortune() {
+  const idx = Math.floor(Math.random() * FORTUNES.length);
+  document.getElementById('fortuneText').textContent = FORTUNES[idx];
+  showToast('🔮', 'New Fortune!', 'The crystal ball has spoken!', 'success');
+}
+
+function renderShop() {
+  document.getElementById('shopCoins').textContent = state.coins;
+
+  // Themes
+  const themesEl = document.getElementById('shopThemes');
+  if (themesEl) {
+    themesEl.innerHTML = SHOP_THEMES.map(t => {
+      const owned = state.ownedThemes.includes(t.id);
+      const active = state.activeTheme === t.id;
+      return `
+        <div class="shop-item ${owned ? 'owned' : ''}">
+          <div style="font-size:36px;margin-bottom:8px">${t.emoji}</div>
+          <div style="font-weight:700">${t.name}</div>
+          <div class="shop-price">
+            ${owned ? (active ? '✅ Active' : '<button class="btn btn-sm btn-success" onclick="applyTheme(\'' + t.id + '\')">Equip</button>') : `<button class="btn btn-sm btn-primary" onclick="buyTheme('${t.id}')">🪙 ${t.cost}</button>`}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Avatars
+  const avEl = document.getElementById('shopAvatars');
+  if (avEl) {
+    avEl.innerHTML = SHOP_AVATARS.map(a => {
+      const owned = state.ownedAvatars.includes(a.id);
+      const active = state.activeAvatar === a.id;
+      return `
+        <div class="shop-item ${owned ? 'owned' : ''}">
+          <div style="font-size:36px;margin-bottom:8px">${a.emoji}</div>
+          <div style="font-weight:700">${a.name}</div>
+          <div class="shop-price">
+            ${owned ? (active ? '✅ Active' : `<button class="btn btn-sm btn-success" onclick="equipAvatar('${a.id}','${a.emoji}')">Equip</button>`) : `<button class="btn btn-sm btn-primary" onclick="buyAvatar('${a.id}')">🪙 ${a.cost}</button>`}
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Power-ups
+  const puEl = document.getElementById('shopPowerups');
+  if (puEl) {
+    puEl.innerHTML = SHOP_POWERUPS.map(p => `
+      <div class="shop-item">
+        <div style="font-size:36px;margin-bottom:8px">${p.emoji}</div>
+        <div style="font-weight:700">${p.name}</div>
+        <div style="font-size:12px;color:var(--text2);margin:4px 0">${p.desc}</div>
+        <div class="shop-price">
+          <button class="btn btn-sm btn-primary" onclick="buyPowerup('${p.id}')">🪙 ${p.cost}</button>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function buyTheme(id) {
+  const theme = SHOP_THEMES.find(t => t.id === id);
+  if (!theme) return;
+  if (state.coins < theme.cost) { showToast('🪙', 'Insufficient Coins', `Need ${theme.cost} coins. You have ${state.coins}.`, 'warn'); return; }
+  state.coins -= theme.cost;
+  state.ownedThemes.push(id);
+  state.shopItemsBought++;
+  applyTheme(id);
+  saveState();
+  renderShop();
+  showToast('🎨', 'Theme Unlocked!', `${theme.name} theme activated!`, 'success');
+}
+
+function applyTheme(id) {
+  state.activeTheme = id;
+  document.documentElement.setAttribute('data-color-theme', id);
+  saveState();
+}
+
+function buyAvatar(id) {
+  const av = SHOP_AVATARS.find(a => a.id === id);
+  if (!av) return;
+  if (state.coins < av.cost) { showToast('🪙', 'Insufficient Coins', `Need ${av.cost} coins. You have ${state.coins}.`, 'warn'); return; }
+  state.coins -= av.cost;
+  state.ownedAvatars.push(id);
+  state.shopItemsBought++;
+  equipAvatar(id, av.emoji);
+  saveState();
+  renderShop();
+  showToast(av.emoji, 'Avatar Unlocked!', `${av.name} is now your hero!`, 'success');
+}
+
+function equipAvatar(id, emoji) {
+  state.activeAvatar = id;
+  state.avatar = emoji;
+  document.getElementById('sidebarAvatar').textContent = emoji;
+  saveState();
+}
+
+function buyPowerup(id) {
+  const pu = SHOP_POWERUPS.find(p => p.id === id);
+  if (!pu) return;
+  if (state.coins < pu.cost) { showToast('🪙', 'Insufficient Coins', `Need ${pu.cost} coins.`, 'warn'); return; }
+  state.coins -= pu.cost;
+  state.shopItemsBought++;
+
+  if (id === 'xp_boost') state.xpBoostCount += 5;
+  if (id === 'streak_shield') state.streakTokens++;
+  if (id === 'xp_mega') awardXP(500, 'Mega Boost activated!');
+  if (id === 'calorie_cheat') showToast('🎟️', 'Calorie Pass!', 'No calorie penalty today!', 'success');
+
+  saveState();
+  renderShop();
+  showToast(pu.emoji, 'Power-Up Activated!', pu.name + ' is ready!', 'success');
+}
+
+function renderProfile() {
+  document.getElementById('heroName').value = state.name;
+  if (state.age) document.getElementById('heroAge').value = state.age;
+  if (state.height) document.getElementById('heroHeight').value = state.height;
+  if (state.weight) document.getElementById('heroWeight').value = state.weight;
+  document.getElementById('heroCalGoal').value = state.calorieGoal;
+  document.getElementById('heroGender').value = state.gender || '';
+  document.getElementById('heroFitness').value = state.fitnessLevel || 'beginner';
+  document.getElementById('streakTokenCount').textContent = state.streakTokens;
+
+  const level = getLevel(state.totalXP);
+  const heroStats = document.getElementById('heroStats');
+  if (heroStats) {
+    heroStats.innerHTML = `
+      <div class="record-item"><span class="record-icon">⚡</span><span class="record-label">Total XP</span><span class="record-value">${state.totalXP.toLocaleString()}</span></div>
+      <div class="record-item"><span class="record-icon">${level.emoji}</span><span class="record-label">Current Rank</span><span class="record-value">${level.name}</span></div>
+      <div class="record-item"><span class="record-icon">🪙</span><span class="record-label">Health Coins</span><span class="record-value">${state.coins}</span></div>
+      <div class="record-item"><span class="record-icon">🔥</span><span class="record-label">Current Streak</span><span class="record-value">${state.streak} days</span></div>
+      <div class="record-item"><span class="record-icon">🎖️</span><span class="record-label">Badges</span><span class="record-value">${state.earnedBadges.length}/${BADGES_DEF.length}</span></div>
+      <div class="record-item"><span class="record-icon">📅</span><span class="record-label">Days Active</span><span class="record-value">${Math.max(state.streak, state.history.length + 1)}</span></div>
+    `;
+  }
+}
+
+function saveProfile() {
+  state.name = document.getElementById('heroName').value.trim() || 'Hero';
+  state.age = parseInt(document.getElementById('heroAge').value) || null;
+  state.height = parseInt(document.getElementById('heroHeight').value) || null;
+  state.weight = parseInt(document.getElementById('heroWeight').value) || null;
+  state.calorieGoal = parseInt(document.getElementById('heroCalGoal').value) || 2000;
+  state.gender = document.getElementById('heroGender').value;
+  state.fitnessLevel = document.getElementById('heroFitness').value;
+  saveState();
+  updateSidebarPlayer();
+  showToast('✅', 'Profile Saved!', `Welcome, ${state.name}!`, 'success');
+}
+
+function renderCertificates() {
+  const grid = document.getElementById('certificatesGrid');
+  if (!grid) return;
+
+  // Auto-generate base certs
+  const baseCerts = [];
+  if (state.streak >= 7) baseCerts.push({ title: '7-Day Streak Champion', emoji: '🔥', date: new Date().toLocaleDateString() });
+  if (state.totalXP >= 500) baseCerts.push({ title: 'Rank: Explorer Achieved', emoji: '🗺️', date: new Date().toLocaleDateString() });
+  if (state.earnedBadges.length >= 5) baseCerts.push({ title: '5 Badges Collected', emoji: '🎖️', date: new Date().toLocaleDateString() });
+
+  const allCerts = [...baseCerts, ...state.certificates];
+
+  if (!allCerts.length) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;color:var(--text3)">No certificates yet. Keep progressing to earn your first one! 🌟</div>';
+    return;
+  }
+
+  grid.innerHTML = allCerts.map(c => `
+    <div class="cert-card">
+      <span class="cert-seal">${c.emoji}</span>
+      <div class="cert-title">Certificate of Achievement</div>
+      <div class="cert-body">This certifies that</div>
+      <div class="cert-name">${state.name}</div>
+      <div class="cert-body">has successfully achieved<br><strong>${c.title}</strong><br>on ${c.date}</div>
+      <button class="btn btn-primary" onclick="downloadCert('${c.title}','${c.emoji}')">⬇️ Download</button>
+    </div>
+  `).join('');
+}
+
+function downloadCert(title, emoji) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 800; canvas.height = 600;
+  const ctx = canvas.getContext('2d');
+
+  // Background gradient
+  const bg = ctx.createLinearGradient(0, 0, 800, 600);
+  bg.addColorStop(0, '#1a1a3e');
+  bg.addColorStop(1, '#0f0f2e');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 800, 600);
+
+  // Border
+  ctx.strokeStyle = '#fbbf24';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(20, 20, 760, 560);
+  ctx.strokeStyle = 'rgba(251,191,36,0.3)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(32, 32, 736, 536);
+
+  // Emoji
+  ctx.font = '80px serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(emoji, 400, 140);
+
+  // Title
+  ctx.fillStyle = '#fbbf24';
+  ctx.font = 'bold 24px Arial';
+  ctx.fillText('CERTIFICATE OF ACHIEVEMENT', 400, 200);
+
+  // Body
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '18px Arial';
+  ctx.fillText('This certifies that', 400, 250);
+
+  ctx.fillStyle = '#f1f5f9';
+  ctx.font = 'bold 32px Arial';
+  ctx.fillText(state.name, 400, 300);
+
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '18px Arial';
+  ctx.fillText('has achieved:', 400, 340);
+
+  ctx.fillStyle = '#a78bfa';
+  ctx.font = 'bold 24px Arial';
+  ctx.fillText(title, 400, 380);
+
+  ctx.fillStyle = '#64748b';
+  ctx.font = '14px Arial';
+  ctx.fillText('HealthQuest: Level Up Your Life — ' + new Date().toLocaleDateString(), 400, 560);
+
+  const link = document.createElement('a');
+  link.download = `HealthQuest_Certificate_${title.replace(/\s+/g,'_')}.png`;
+  link.href = canvas.toDataURL();
+  link.click();
+  showToast('📜', 'Downloaded!', 'Certificate saved to your device!', 'success');
+}
+
+function useStreakToken() {
+  if (state.streakTokens <= 0) { showToast('🛡️', 'No Tokens', 'Buy streak shields from the shop!', 'warn'); return; }
+  if (!confirm('Use 1 Streak Protector Token to extend your streak by 1 day?')) return;
+  state.streakTokens--;
+  state.streak++;
+  saveState();
+  renderProfile();
+  showToast('🛡️', 'Streak Protected!', `Streak extended! You have ${state.streakTokens} tokens left.`, 'success');
+}
+
+// ============================================================
+// AVATAR MODAL
+// ============================================================
+
+function openAvatarModal() {
+  const grid = document.getElementById('avatarGrid');
+  if (grid) {
+    const all = ['🧙','🦸','🧝','🧛','🤺','🏇','🦹','👽','🦊','🐉','🦁','🐺','🦅','🌟','🔥','💎','⚡','🌙','🌈','🚀'];
+    grid.innerHTML = all.map(a => `
+      <div style="font-size:28px;cursor:pointer;padding:10px;border-radius:8px;text-align:center;background:var(--surface);transition:all 0.2s;border:2px solid ${state.avatar===a?'var(--primary)':'transparent'}"
+        onclick="selectAvatar('${a}')" 
+        onmouseover="this.style.background='var(--surface2)'"
+        onmouseout="this.style.background='var(--surface)'">${a}</div>
+    `).join('');
+  }
+  openModal('avatarModal');
+}
+
+function selectAvatar(emoji) {
+  state.avatar = emoji;
+  document.getElementById('sidebarAvatar').textContent = emoji;
+  saveState();
+  closeModal('avatarModal');
+}
+
+// ============================================================
+// MODAL HELPERS
+// ============================================================
+
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// Close modal on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('open');
+  });
+});
+
+// ============================================================
+// TABS
+// ============================================================
+
+function switchTab(section, tabName) {
+  const container = document.getElementById(`page-${section}`) || document;
+  container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  container.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+
+  const targetBtn = [...container.querySelectorAll('.tab-btn')].find(b =>
+    b.getAttribute('onclick')?.includes(`'${tabName}'`) || b.getAttribute('onclick')?.includes(`"${tabName}"`)
+  );
+  if (targetBtn) targetBtn.classList.add('active');
+
+  const panel = document.getElementById(`${section}-tab-${tabName}`);
+  if (panel) panel.classList.add('active');
+
+  if (section === 'analytics' && tabName === 'weekly') setTimeout(drawWeeklyChart, 100);
+}
+
+// ============================================================
+// THEME
+// ============================================================
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const isDark = html.getAttribute('data-theme') === 'dark';
+  html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  const toggle = document.getElementById('themeToggle');
+  toggle.classList.toggle('on', !isDark);
+}
+
+// ============================================================
+// MOBILE MENU
+// ============================================================
+
+function toggleMobileMenu() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+// ============================================================
+// FULL REFRESH
+// ============================================================
+
+function refreshAll() {
+  updateSidebarPlayer();
+  const activePage = document.querySelector('.page.active')?.id?.replace('page-','');
+  if (activePage) renderPage(activePage);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+
+function init() {
+  loadState();
+  checkDayReset();
+  initParticles();
+  updateSidebarPlayer();
+  renderDashboard();
+  renderFortune();
+
+  // Apply saved theme
+  if (state.activeTheme && state.activeTheme !== 'default') {
+    document.documentElement.setAttribute('data-color-theme', state.activeTheme);
+  }
+
+  // Greeting based on time
+  const now = new Date();
+  const h = now.getHours();
+  const greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  const el = document.getElementById('dashGreeting');
+  if (el) el.textContent = `${greet}, ${state.name}! Ready to level up? 🌟`;
+
+  // Check quests badge count
+  const incomplete = QUESTS_DEF.filter(q => !state.questsCompleted.includes(q.id)).length;
+  const badge = document.getElementById('questBadge');
+  if (badge) badge.textContent = incomplete;
+
+  // Welcome toast for first visit
+  if (!state.lastLoginDate || state.totalXP === 0) {
+    setTimeout(() => {
+      showToast('⚔️', 'Welcome to HealthQuest!', 'Your epic health journey begins now! 🌟', 'success');
+    }, 1000);
+  } else {
+    setTimeout(() => {
+      showToast('🔥', `Welcome back, ${state.name}!`, `${state.streak} day streak! Keep it up! 💪`, 'success');
+    }, 500);
+  }
+}
+
+// Start the app!
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
