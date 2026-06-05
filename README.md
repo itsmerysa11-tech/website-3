@@ -26,7 +26,7 @@ HealthQuest is a gamified health, food, and wellness tracker built as a single-p
 ## 🚀 Getting Started
 
 1. Clone or download this repository.
-2. Open `HealthQuest.html` directly in any web browser.
+2. Open `index.html` directly in any web browser.
 3. Enjoy tracking your habits and leveling up your life!
 
 ## 📄 License
